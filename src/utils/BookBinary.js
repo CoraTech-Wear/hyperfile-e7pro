@@ -27,7 +27,7 @@ function decodeUtf8(value) {
 }
 
 export async function readBinary(path) {
-  const mod = await import('hyperfile_localops').then(m => m.default || m)
+  const mod = await import('hyperfile_local_ops').then(m => m.default || m)
   if (!mod || typeof mod.readBinary !== 'function') {
     throw new Error('当前 HyperFile 原生模块不支持二进制读取，请更新应用包')
   }
