@@ -136,7 +136,7 @@ jobs:
           with zipfile.ZipFile(package) as archive:
               names = archive.namelist()
               for basename, built_path in expected.items():
-                  matches = [name for name in names if name.rstrip("/").endswith("/" + basename) or name == basename]
+                  matches = [name for name in names if name == "libs/" + basename]
                   if len(matches) != 1:
                       raise SystemExit(f"AMR must contain exactly one {basename}; found {matches}")
                   packaged = archive.read(matches[0])
