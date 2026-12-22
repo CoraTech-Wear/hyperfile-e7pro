@@ -87,8 +87,26 @@ const fs = {
     readFile(path) {
         return getFs().then(impl => impl.readFile(path));
     },
-    writeFile(path, data) {
-        return getFs().then(impl => impl.writeFile(path, data));
+    async writeFile(path, data) {
+        const impl = await getFs();
+        if (typeof impl.writeFile === 'function') {
+            return impl.writeFile(path, data);
+        }
+
+        // E7 Pro built-in fs may expose read/mkdir APIs without writeFile.
+        // Use the uClibc-native local-ops JSAPI instead of shell redirection.
+        let native;
+        try {
+            native = await import('hyperfile_local_ops');
+        } catch (error) {
+            throw new Error('当前设备的 fs 不支持 writeFile，且 hyperfile_local_ops 不可用：' +
+                (error && error.message ? error.message : error));
+        }
+        const api = native && (native.default || native);
+        if (!api || typeof api.writeTextFile !== 'function') {
+            throw new Error('当前设备缺少文件写入能力：fs.writeFile / hyperfile_local_ops.writeTextFile');
+        }
+        return api.writeTextFile(path, String(data));
     }
 };
 
