@@ -1095,6 +1095,60 @@ static JSValue js_copy_path(JSContext *ctx, JSValueConst this_val,
 }
 
 
+static JSValue js_write_text_file(JSContext *ctx, JSValueConst this_val,
+                                    int argc, JSValueConst *argv)
+{
+    const char *path, *data;
+    size_t data_length = 0, offset = 0;
+    int fd, saved = 0;
+    (void)this_val;
+
+    if (argc < 2)
+        return JS_ThrowTypeError(ctx, "writeTextFile requires path and data");
+
+    path = JS_ToCString(ctx, argv[0]);
+    if (!path) return JS_EXCEPTION;
+    if (!path[0]) {
+        JS_FreeCString(ctx, path);
+        return JS_ThrowTypeError(ctx, "writeTextFile: empty path");
+    }
+
+    data = JS_ToCStringLen(ctx, &data_length, argv[1]);
+    if (!data) {
+        JS_FreeCString(ctx, path);
+        return JS_EXCEPTION;
+    }
+    if (data_length > 8U * 1024U * 1024U) {
+        JS_FreeCString(ctx, data);
+        JS_FreeCString(ctx, path);
+        return JS_ThrowRangeError(ctx, "writeTextFile: data exceeds 8 MiB");
+    }
+
+    fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NOFOLLOW, 0600);
+    if (fd < 0) {
+        saved = errno;
+        goto done;
+    }
+    while (offset < data_length) {
+        ssize_t amount = write(fd, data + offset, data_length - offset);
+        if (amount < 0 && errno == EINTR) continue;
+        if (amount <= 0) {
+            saved = amount == 0 ? EIO : errno;
+            break;
+        }
+        offset += (size_t)amount;
+    }
+    if (!saved && fsync(fd) != 0) saved = errno;
+    if (close(fd) != 0 && !saved) saved = errno;
+
+done:
+    JS_FreeCString(ctx, data);
+    JS_FreeCString(ctx, path);
+    if (saved)
+        return JS_ThrowTypeError(ctx, "writeTextFile failed: %s", strerror(saved));
+    return JS_UNDEFINED;
+}
+
 static JSValue js_rename_path(JSContext *ctx, JSValueConst this_val,
                               int argc, JSValueConst *argv)
 {
@@ -1132,6 +1186,7 @@ static int module_init(JSContext *ctx, JSModuleDef *m)
     JS_SetPropertyStr(ctx, api, "readRange", JS_NewCFunction(ctx, js_read_range, "readRange", 3));
     JS_SetPropertyStr(ctx, api, "copyPath", JS_NewCFunction(ctx, js_copy_path, "copyPath", 2));
     JS_SetPropertyStr(ctx, api, "renamePath", JS_NewCFunction(ctx, js_rename_path, "renamePath", 2));
+    JS_SetPropertyStr(ctx, api, "writeTextFile", JS_NewCFunction(ctx, js_write_text_file, "writeTextFile", 2));
     JS_SetModuleExport(ctx, m, "default", api);
     return 0;
 }
