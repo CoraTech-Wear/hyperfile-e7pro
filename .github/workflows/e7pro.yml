@@ -63,8 +63,10 @@ jobs:
             test -s "$artifact" || { echo "Missing native artifact: $artifact" >&2; exit 1; }
           done
 
-          READELF="$(find .toolchain-cache -type f -name '*-readelf' -print -quit)"
-          NM="$(find .toolchain-cache -type f -name '*-nm' -print -quit)"
+          GCC="$(find .toolchain-cache \\( -type f -o -type l \\) -name '*-gcc' -print -quit)"
+          test -n "$GCC"
+          READELF="${GCC%-gcc}-readelf"
+          NM="${GCC%-gcc}-nm"
           test -x "$READELF"
           test -x "$NM"
 
@@ -111,6 +113,38 @@ jobs:
 
       - name: Build production AMR
         run: npm run build:prod
+
+      - name: Audit packaged AMR native libraries
+        run: |
+          set -euo pipefail
+          AMR_FILE="$(find . -maxdepth 1 -type f -name '*.amr' -print -quit)"
+          test -n "$AMR_FILE"
+          python3 - "$AMR_FILE" <<'PY'
+          import hashlib
+          import pathlib
+          import sys
+          import zipfile
+
+          package = pathlib.Path(sys.argv[1])
+          expected = {
+              "libjsapi_hyperfile_local_ops.so": pathlib.Path("libs/libjsapi_hyperfile_local_ops.so"),
+              "libjsapi_hyperfile_http.so": pathlib.Path("libs/libjsapi_hyperfile_http.so"),
+              "libjsapi_hyperfile_file_ext_epub.so": pathlib.Path("libs/libjsapi_hyperfile_file_ext_epub.so"),
+              "libjsapi_player.so": pathlib.Path("libs/libjsapi_player.so"),
+          }
+
+          with zipfile.ZipFile(package) as archive:
+              names = archive.namelist()
+              for basename, built_path in expected.items():
+                  matches = [name for name in names if name.rstrip("/").endswith("/" + basename) or name == basename]
+                  if len(matches) != 1:
+                      raise SystemExit(f"AMR must contain exactly one {basename}; found {matches}")
+                  packaged = archive.read(matches[0])
+                  built = built_path.read_bytes()
+                  if hashlib.sha256(packaged).digest() != hashlib.sha256(built).digest():
+                      raise SystemExit(f"Packaged {basename} differs from the verified uClibc build")
+                  print(f"OK {matches[0]} sha256={hashlib.sha256(packaged).hexdigest()}")
+          PY
 
       - name: Upload AMR package
         uses: actions/upload-artifact@v4
