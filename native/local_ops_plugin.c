@@ -1253,6 +1253,5 @@ static JSModuleDef *module_load(JSContext *ctx, const char *name)
 }
 __attribute__((visibility("default"))) void custom_init_jsapis(void)
 {
-    registerCModuleLoader("hyperfile_localops", module_load);
     registerCModuleLoader("hyperfile_local_ops", module_load);
 }
