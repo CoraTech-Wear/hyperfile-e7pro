@@ -64,6 +64,16 @@ async function renamePath(source, destination) {
     return api.renamePath(source, destination);
 }
 
+async function removePath(path) {
+    const native = await import('hyperfile_local_ops');
+    const api = native && (native.default || native);
+    const remove = api && (api.removePath || api.deletePath);
+    if (typeof remove !== 'function') {
+        throw new Error('当前版本的 hyperfile_local_ops 不支持原生 removePath');
+    }
+    return remove(path);
+}
+
 /** Promise 风格 fs 兼容层，形状与原生 fs 模块一致。 */
 const fs = {
     readdir(path, options) {
@@ -79,10 +89,10 @@ const fs = {
         return getFs().then(impl => impl.mkdir(path));
     },
     rm(path) {
-        return getFs().then(impl => impl.rm(path));
+        return removePath(path);
     },
     unlink(path) {
-        return getFs().then(impl => impl.unlink(path));
+        return removePath(path);
     },
     readFile(path) {
         return getFs().then(impl => impl.readFile(path));
