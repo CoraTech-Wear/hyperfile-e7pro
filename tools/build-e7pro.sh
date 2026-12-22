@@ -163,8 +163,6 @@ for f in "${BIN_FILES[@]}"; do check_common "$f" bin; done
 # ---------------------------------------------------------------- install
 cp "$OUT/libjsapi_hyperfile_http.so"        "$LIBS/libjsapi_hyperfile_http.so"
 cp "$OUT/libjsapi_hyperfile_local_ops.so"   "$LIBS/libjsapi_hyperfile_local_ops.so"
-# Some Falcon builds resolve this plugin under the legacy filename without the separator.
-cp "$OUT/libjsapi_hyperfile_local_ops.so"   "$LIBS/libjsapi_hyperfile_localops.so"
 cp "$OUT/libjsapi_hyperfile_file_ext_epub.so" "$LIBS/libjsapi_hyperfile_file_ext_epub.so"
 cp "$OUT/libjsapi_player.so"                "$LIBS/libjsapi_player.so"
 cp "$OUT/hyperfile-httpd"                   "$LIBS/libhyperfile-httpd.so"
