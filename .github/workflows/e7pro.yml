@@ -48,12 +48,46 @@ jobs:
       - name: Build native artifacts for E7 Pro
         run: bash tools/build-e7pro.sh
 
-      - name: Report native inventory
+      - name: Verify E7 Pro native artifacts
         run: |
           set -euo pipefail
-          ls -la libs/*.so
-          echo "--- player.so must be the uClibc build, libs/arm64 untouched ---"
-          file libs/libjsapi_player.so || true
+          required=(
+            libs/libjsapi_hyperfile_http.so
+            libs/libjsapi_hyperfile_local_ops.so
+            libs/libjsapi_hyperfile_file_ext_epub.so
+            libs/libjsapi_player.so
+            libs/libhyperfile-httpd.so
+            libs/libhyperfile-updater.so
+          )
+          for artifact in "${required[@]}"; do
+            test -s "$artifact" || { echo "Missing native artifact: $artifact" >&2; exit 1; }
+          done
+
+          READELF="$(find .toolchain-cache -type f -name '*-readelf' -print -quit)"
+          NM="$(find .toolchain-cache -type f -name '*-nm' -print -quit)"
+          test -x "$READELF"
+          test -x "$NM"
+
+          for artifact in libs/libjsapi_hyperfile_http.so \
+                         libs/libjsapi_hyperfile_local_ops.so \
+                         libs/libjsapi_hyperfile_file_ext_epub.so \
+                         libs/libjsapi_player.so; do
+            "$READELF" -h "$artifact" | grep -q 'Machine:.*ARM'
+            "$READELF" -A "$artifact" | grep -q 'Tag_ABI_VFP_args: VFP registers'
+            if "$READELF" -d "$artifact" | grep -E 'NEEDED.*(libc\\.so\\.6|ld-linux)' ; then
+              echo "glibc dependency found in $artifact" >&2
+              exit 1
+            fi
+            "$NM" -D "$artifact" | grep -q ' T custom_init_jsapis' || {
+              echo "Missing custom_init_jsapis export: $artifact" >&2
+              exit 1
+            }
+          done
+
+          echo "--- E7 Pro native inventory ---"
+          file "${required[@]}"
+          sha256sum libs/libjsapi_hyperfile_local_ops.so
+          echo "Verified ARM hard-float JSAPIs; local_ops is present."
 
       - name: Generate build metadata
         run: |
