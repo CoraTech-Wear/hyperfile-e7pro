@@ -1075,6 +1075,59 @@ static int copy_path_recursive(const char *source, const char *destination)
     return 0;
 }
 
+
+/* Remove a path without following symlinks. Directories are traversed recursively. */
+static int remove_path_recursive(const char *path)
+{
+    struct stat st;
+    if (lstat(path, &st) != 0) return -1;
+    if (!S_ISDIR(st.st_mode) || S_ISLNK(st.st_mode))
+        return unlink(path);
+
+    DIR *dir = opendir(path);
+    if (!dir) return -1;
+    int saved = 0;
+    struct dirent *entry;
+    while ((entry = readdir(dir)) != NULL) {
+        char child[PATH_MAX];
+        int n;
+        if (!strcmp(entry->d_name, ".") || !strcmp(entry->d_name, "..")) continue;
+        n = snprintf(child, sizeof(child), "%s/%s", path, entry->d_name);
+        if (n < 0 || (size_t)n >= sizeof(child)) {
+            saved = ENAMETOOLONG;
+            break;
+        }
+        if (remove_path_recursive(child) != 0) {
+            saved = errno;
+            break;
+        }
+    }
+    if (closedir(dir) != 0 && !saved) saved = errno;
+    if (saved) { errno = saved; return -1; }
+    return rmdir(path);
+}
+
+static JSValue js_remove_path(JSContext *ctx, JSValueConst this_val,
+                              int argc, JSValueConst *argv)
+{
+    const char *path;
+    int result, saved;
+    (void)this_val;
+    if (argc < 1) return JS_ThrowTypeError(ctx, "removePath requires a path");
+    path = JS_ToCString(ctx, argv[0]);
+    if (!path) return JS_EXCEPTION;
+    if (!path[0]) {
+        JS_FreeCString(ctx, path);
+        return JS_ThrowTypeError(ctx, "removePath: empty path");
+    }
+    result = remove_path_recursive(path);
+    saved = errno;
+    JS_FreeCString(ctx, path);
+    if (result != 0)
+        return JS_ThrowTypeError(ctx, "removePath failed: %s", strerror(saved));
+    return JS_UNDEFINED;
+}
+
 static JSValue js_copy_path(JSContext *ctx, JSValueConst this_val,
                             int argc, JSValueConst *argv)
 {
@@ -1185,6 +1238,7 @@ static int module_init(JSContext *ctx, JSModuleDef *m)
     JS_SetPropertyStr(ctx, api, "fileInfo", JS_NewCFunction(ctx, js_file_info, "fileInfo", 1));
     JS_SetPropertyStr(ctx, api, "readRange", JS_NewCFunction(ctx, js_read_range, "readRange", 3));
     JS_SetPropertyStr(ctx, api, "copyPath", JS_NewCFunction(ctx, js_copy_path, "copyPath", 2));
+    JS_SetPropertyStr(ctx, api, "removePath", JS_NewCFunction(ctx, js_remove_path, "removePath", 1));
     JS_SetPropertyStr(ctx, api, "renamePath", JS_NewCFunction(ctx, js_rename_path, "renamePath", 2));
     JS_SetPropertyStr(ctx, api, "writeTextFile", JS_NewCFunction(ctx, js_write_text_file, "writeTextFile", 2));
     JS_SetModuleExport(ctx, m, "default", api);
