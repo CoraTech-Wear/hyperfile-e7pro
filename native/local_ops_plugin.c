@@ -1239,6 +1239,7 @@ static int module_init(JSContext *ctx, JSModuleDef *m)
     JS_SetPropertyStr(ctx, api, "readRange", JS_NewCFunction(ctx, js_read_range, "readRange", 3));
     JS_SetPropertyStr(ctx, api, "copyPath", JS_NewCFunction(ctx, js_copy_path, "copyPath", 2));
     JS_SetPropertyStr(ctx, api, "removePath", JS_NewCFunction(ctx, js_remove_path, "removePath", 1));
+    JS_SetPropertyStr(ctx, api, "deletePath", JS_NewCFunction(ctx, js_remove_path, "deletePath", 1));
     JS_SetPropertyStr(ctx, api, "renamePath", JS_NewCFunction(ctx, js_rename_path, "renamePath", 2));
     JS_SetPropertyStr(ctx, api, "writeTextFile", JS_NewCFunction(ctx, js_write_text_file, "writeTextFile", 2));
     JS_SetModuleExport(ctx, m, "default", api);
