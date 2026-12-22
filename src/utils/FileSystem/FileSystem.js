@@ -47,7 +47,7 @@ async function getFs() {
 }
 
 async function copyPath(source, destination) {
-    const native = await import('hyperfile_local_ops');
+    const native = await import('hyperfile_localops');
     const api = native && (native.default || native);
     if (!api || typeof api.copyPath !== 'function') {
         throw new Error('当前版本的 hyperfile_local_ops 不支持原生 copyPath');
@@ -56,7 +56,7 @@ async function copyPath(source, destination) {
 }
 
 async function renamePath(source, destination) {
-    const native = await import('hyperfile_local_ops');
+    const native = await import('hyperfile_localops');
     const api = native && (native.default || native);
     if (!api || typeof api.renamePath !== 'function') {
         throw new Error('当前版本的 hyperfile_local_ops 不支持原生 renamePath');
@@ -65,7 +65,7 @@ async function renamePath(source, destination) {
 }
 
 async function removePath(path) {
-    const native = await import('hyperfile_local_ops');
+    const native = await import('hyperfile_localops');
     const api = native && (native.default || native);
     const remove = api && (api.removePath || api.deletePath);
     if (typeof remove !== 'function') {
@@ -107,7 +107,7 @@ const fs = {
         // Use the uClibc-native local-ops JSAPI instead of shell redirection.
         let native;
         try {
-            native = await import('hyperfile_local_ops');
+            native = await import('hyperfile_localops');
         } catch (error) {
             throw new Error('当前设备的 fs 不支持 writeFile，且 hyperfile_local_ops 不可用：' +
                 (error && error.message ? error.message : error));
