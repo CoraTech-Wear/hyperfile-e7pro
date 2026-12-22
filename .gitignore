@@ -7,3 +7,6 @@ native/dist-e7pro/
 *.amr
 .DS_Store
 .temp/
+
+# Native binaries are generated for the target ABI during the build.
+libs/*.so
