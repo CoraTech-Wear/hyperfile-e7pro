@@ -54,7 +54,6 @@ jobs:
           required=(
             libs/libjsapi_hyperfile_http.so
             libs/libjsapi_hyperfile_local_ops.so
-            libs/libjsapi_hyperfile_localops.so
             libs/libjsapi_hyperfile_file_ext_epub.so
             libs/libjsapi_player.so
             libs/libhyperfile-httpd.so
