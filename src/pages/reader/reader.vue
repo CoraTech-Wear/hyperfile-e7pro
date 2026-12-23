@@ -14,6 +14,7 @@
       </div>
     </div></div>
     <div class="reader-layout-left" :style="isPortrait ? {width:'100%',height:'56px',flexShrink:0,paddingTop:'0px'} : {}"><scroller class="reader-layout-left-scroll" :style="isPortrait ? {width:'100%',height:'56px',flex:1} : {}" scroll-y="true" show-scrollbar="false"><div class="reader-layout-left-content" :style="isPortrait ? {width:'100%',minHeight:'56px',flexDirection:'row',alignItems:'center',justifyContent:'flex-start',paddingLeft:'56px'} : {}"><div class="reader-layout-left-items" :style="isPortrait ? {width:'100%',flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingRight:'12px'} : {}">
+      <text v-if="isPortrait" class="reader-title-portrait">{{ readerTitle }}</text>
       <div :class="isPortrait ? 'rail-button rail-button-accent reader-control-portrait' : 'rail-button rail-button-accent'" v-if="mode === 'paged' && chapters.length > 0" @click="toggleToc">
         <image class="material-icon" src="/assets/icons/description.png" />
       </div>
@@ -530,6 +531,7 @@ export default {
 
 .reader-layout { width:100%; height:100%; position:relative; flex-direction:row; }
 .reader-layout-portrait { flex-direction:column; }
+.reader-title-portrait { flex:1; min-width:0; margin-right:8px; color:#e7e7e7; font-size:16px; font-weight:600; max-height:20px; text-overflow:ellipsis; }
 .reader-layout-center-portrait { flex-direction:column; }
  .reader-control-portrait { width:40px; height:40px; border-radius:16px; }
 .reader-scroll-area { width:100%; height:0; flex:1; min-height:0; padding:14px 20px; flex-direction:column; }
