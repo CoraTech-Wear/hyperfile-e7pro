@@ -375,7 +375,7 @@
       <div v-else :class="localBrowserClass">
         <scroller :class="localShelfClass" :style="{flexDirection: 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
           <div :class="componentSelected && componentSelected.id === release.id ? (isPortrait ? 'local-file-card local-file-card-portrait local-file-card-selected' : 'local-file-card local-file-card-selected') : (isPortrait ? 'local-file-card local-file-card-portrait' : 'local-file-card')" :style="localFileCardStyle" v-for="release in componentReleases" :key="release.id" @click="selectComponentRelease(release)">
-            <div class="local-card-cover"><image class="local-card-icon" src="/assets/icons/package.png" /></div>
+            <div :class="isPortrait ? 'local-card-cover local-card-cover-portrait' : 'local-card-cover'" :style="localCardCoverStyle"><image class="local-card-icon" src="/assets/icons/package.png" /></div>
             <div class="local-card-name-viewport"><text class="local-card-name">Video Player</text></div>
             <text class="local-card-meta">{{ release.tag_name }}</text>
           </div>
