@@ -26,9 +26,9 @@
 #include "amr_update.h"
 #include "app_manager.h"
 #include "web_shell.h"
+#include "hf_ascii.h"
 
 #include <arpa/inet.h>
-#include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <ifaddrs.h>
@@ -432,13 +432,13 @@ static int hf_get_query_decoded(const char *path, const char *name,
                 if (decoded == '%') {
                     int high, low;
                     if (!value[0] || !value[1] ||
-                        !isxdigit((unsigned char)value[0]) ||
-                        !isxdigit((unsigned char)value[1]))
+                        !hf_is_xdigit((unsigned char)value[0]) ||
+                        !hf_is_xdigit((unsigned char)value[1]))
                         return -1;
-                    high = isdigit((unsigned char)value[0]) ? value[0] - '0' :
-                           tolower((unsigned char)value[0]) - 'a' + 10;
-                    low = isdigit((unsigned char)value[1]) ? value[1] - '0' :
-                          tolower((unsigned char)value[1]) - 'a' + 10;
+                    high = hf_is_digit((unsigned char)value[0]) ? value[0] - '0' :
+                           hf_to_lower((unsigned char)value[0]) - 'a' + 10;
+                    low = hf_is_digit((unsigned char)value[1]) ? value[1] - '0' :
+                          hf_to_lower((unsigned char)value[1]) - 'a' + 10;
                     decoded = (unsigned char)(high * 16 + low);
                     value += 2;
                 }

@@ -1,7 +1,7 @@
 #define _GNU_SOURCE
 #include "app_manager.h"
+#include "hf_ascii.h"
 
-#include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
@@ -32,7 +32,7 @@ typedef struct {
 static void skip_space(json_cursor *cursor)
 {
     while (cursor->position < cursor->length &&
-           isspace((unsigned char)cursor->text[cursor->position]))
+           hf_is_space((unsigned char)cursor->text[cursor->position]))
         cursor->position++;
 }
 
@@ -57,7 +57,7 @@ static int parse_string_end(json_cursor *cursor, size_t *end)
             c = (unsigned char)cursor->text[i++];
             if (c == 'u') {
                 for (int j = 0; j < 4; j++) {
-                    if (i >= cursor->length || !isxdigit((unsigned char)cursor->text[i++]))
+                    if (i >= cursor->length || !hf_is_xdigit((unsigned char)cursor->text[i++]))
                         return -1;
                 }
             } else if (c != '"' && c != '\\' && c != '/' && c != 'b' &&
@@ -124,7 +124,7 @@ static int skip_value(json_cursor *cursor, unsigned depth, json_span *span)
            cursor->text[cursor->position] != ',' &&
            cursor->text[cursor->position] != '}' &&
            cursor->text[cursor->position] != ']' &&
-           !isspace((unsigned char)cursor->text[cursor->position]))
+           !hf_is_space((unsigned char)cursor->text[cursor->position]))
         cursor->position++;
     if (cursor->position == span->start)
         return -1;
@@ -139,21 +139,21 @@ static int skip_value(json_cursor *cursor, unsigned depth, json_span *span)
             if (i >= length) return -1;
             if (token[i] == '0') {
                 i++;
-                if (i < length && isdigit((unsigned char)token[i])) return -1;
+                if (i < length && hf_is_digit((unsigned char)token[i])) return -1;
             } else {
                 if (token[i] < '1' || token[i] > '9') return -1;
-                while (i < length && isdigit((unsigned char)token[i])) i++;
+                while (i < length && hf_is_digit((unsigned char)token[i])) i++;
             }
             if (i < length && token[i] == '.') {
                 i++;
-                if (i >= length || !isdigit((unsigned char)token[i])) return -1;
-                while (i < length && isdigit((unsigned char)token[i])) i++;
+                if (i >= length || !hf_is_digit((unsigned char)token[i])) return -1;
+                while (i < length && hf_is_digit((unsigned char)token[i])) i++;
             }
             if (i < length && (token[i] == 'e' || token[i] == 'E')) {
                 i++;
                 if (i < length && (token[i] == '+' || token[i] == '-')) i++;
-                if (i >= length || !isdigit((unsigned char)token[i])) return -1;
-                while (i < length && isdigit((unsigned char)token[i])) i++;
+                if (i >= length || !hf_is_digit((unsigned char)token[i])) return -1;
+                while (i < length && hf_is_digit((unsigned char)token[i])) i++;
             }
             if (i != length) return -1;
         }
@@ -176,8 +176,8 @@ static int decode_ascii_string(const char *text, json_span span, char *out, size
                 unsigned value = 0;
                 for (int j = 0; j < 4; j++) {
                     unsigned char h = (unsigned char)text[++i];
-                    value = value * 16U + (unsigned)(isdigit(h) ? h - '0' :
-                             (tolower(h) - 'a' + 10));
+                    value = value * 16U + (unsigned)(hf_is_digit(h) ? h - '0' :
+                             (hf_to_lower(h) - 'a' + 10));
                 }
                 if (value > 0x7f)
                     return -1;

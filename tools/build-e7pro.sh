@@ -154,6 +154,16 @@ check_common() {
       echo "FAIL $f: custom_init_jsapis not exported"; fail=1; return
     fi
   fi
+  # The device rootfs libc.so.0 is a minimal uClibc build that does NOT export the
+  # newlib/glibc style ctype accessors, nor __register_frame_info. The Bootlin
+  # toolchain compiles <ctype.h> macros into __ctype_b_loc/__ctype_tolower_loc, so a
+  # single isdigit()/isspace() call makes the whole dlopen() fail on device with
+  # "could not load module filename '<name>'". Use native/hf_ascii.h instead.
+  local badsyms
+  badsyms="$("${GCC%-gcc}-nm" -D "$f" 2>/dev/null | awk '$1 == "U" && $2 ~ /^(__ctype_b_loc|__ctype_tolower_loc|__ctype_toupper_loc)$/ {print $2}' | tr '\n' ' ')"
+  if [ -n "$badsyms" ]; then
+    echo "FAIL $f: unresolved symbols not present in device libc.so.0: [$badsyms]"; fail=1; return
+  fi
   echo "OK   $(basename "$f"): ARM hard-float, NEEDED=[$needed]"
 }
 for f in "${SO_FILES[@]}"; do check_common "$f" so; done
