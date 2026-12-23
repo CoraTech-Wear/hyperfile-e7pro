@@ -24,9 +24,10 @@
 ### 新增文件
 - `tools/build-e7pro.sh`：Bootlin `armv7-eabihf--uclibc--stable-2024.05-1`（`.tar.xz`，
   `TOOLCHAIN_NAME`/`TOOLCHAIN_DIR`/`CACHE_DIR` 可覆盖），gcc 前缀用 `find bin -name '*-gcc'`
-  探测；编译 6 个产物（httpd、updater、http controller、local_ops、epub、player `-DPLAYER_DEVICE=1`）；
+  探测；编译 7 个产物（httpd、updater、http controller、local_ops、epub、player `-DPLAYER_DEVICE=1`、fs）；
   自检 Machine=ARM + `Tag_ABI_VFP_args` + NEEDED 无 `libc.so.6`/`ld-linux` + `custom_init_jsapis`；
-  装入 `libs/` 根并 **`rm -f libs/libjsapi_fs.so`**（glibc 版会遮蔽内置 fs，仓库无源码可重编）。
+  装入 `libs/` 根；`libs/libjsapi_fs.so` 已改由 `native/fs_plugin.c` 以 uClibc-ng 工具链重编并随包提供
+  （不再移除 glibc 版，仓库已含 fs 源码）。
 - `.github/workflows/e7pro.yml`：仅 `feature/e7pro-port` + `workflow_dispatch`；Node 16、
   `aiot-vue-cli@1.0.32`、缓存 `.toolchain-cache`、跑 build-e7pro.sh、写 BuildInfo（含
   **`target: 'e7pro'`**）、`npm run check`、`build:prod`、artifact `hyperfile-amr-e7pro`、
@@ -116,9 +117,9 @@ video 238、play_arrow 255、apps 238、menu_book 221；不透明占比 11%–49
    已加入竖屏布局；书架改为上方书籍列表、下方详情；阅读器、文本查看器和图片查看器
    的内容宽高按设备画像计算（X5 仍为 624×230）；视频播放器增加竖屏上下控制栏与居中
    视频区域，仍需真机确认画面与触控坐标。
-2. `npm run check` 仍待 CI 首轮验证是否因 `libs/libjsapi_fs.so` 缺失报错；本机在 Node.js
-   26.13.1 下被全局 `aiot-cli` 的 `http_parser` 依赖错误提前阻断，改动页脚本语法检查与
-   X5/E7 Pro 几何断言已通过。
+2. `npm run check` 仍待 CI 首轮验证；`libs/libjsapi_fs.so` 已由 `native/fs_plugin.c` 重编并随包提供，
+   不再缺失。本机在 Node.js 26.13.1 下被全局 `aiot-cli` 的 `http_parser` 依赖错误提前阻断，
+   改动页脚本语法检查与 X5/E7 Pro 几何断言已通过。
 3. 正式交付前确定 AppID 策略：沿用 `8026111800000002`（保数据、幂等升级）还是
    移植期用独立诊断 AppID（见 E7PRO_PORT.md §5），二者需二选一。
 4. 真机待验（见 E7PRO_PORT.md §4）：软解帧率、`ffmpeg -f alsa` 出声与时钟、

@@ -9,7 +9,7 @@
   - `GET /status` JSON 状态
   - `PUT|POST /upload?name=` 流式收 body 写盘（也认 `X-File-Name` 头）
 - **native/http_plugin.c**：quickjs 胶水，注册 ES 模块 `hyperfile_http`（start/stop/status，Promise 形状）
-- **libs/libjsapi_fs.so**：直接用 readex-nt 那一个（native/fs_plugin.c，AGPL-3.0）
+- **libs/libjsapi_fs.so**：由 `native/fs_plugin.c` 编译（源码已入仓，AGPL-3.0；E7 Pro 用 uClibc-ng 工具链，X5 用 zig glibc）
 - **UI**：falcon 单页（启动/停止、IP + QR 扫码、已接收列表）
 
 ## 构建

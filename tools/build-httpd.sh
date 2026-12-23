@@ -89,17 +89,25 @@ echo "== Build standalone EPUB file extension JSAPI =="
   "$ROOT/native/epub_parser.c" "$ROOT/native/third_party/miniz.c" \
   "$ROOT/native/third_party/miniz_tdef.c" "$ROOT/native/third_party/miniz_tinfl.c" \
   -pthread -o "$OUT/libjsapi_hyperfile_file_ext_epub.so"
+echo "== Build fs JSAPI =="
+"${CC[@]}" -shared -fPIC -O2 -g0 -fvisibility=hidden \
+  -I "$INC" "$ROOT/native/fs_plugin.c" \
+  -o "$OUT/libjsapi_fs.so"
 if [ "$TARGET" = "arm64" ]; then
   cp "$OUT/libjsapi_hyperfile_local_ops.so" "$LIBS/arm64/libjsapi_hyperfile_local_ops.so"
   cp "$OUT/libjsapi_hyperfile_local_ops.so" "$LIBS/arm64-orange/libjsapi_hyperfile_local_ops.so"
   cp "$OUT/libjsapi_hyperfile_file_ext_epub.so" "$LIBS/arm64/libjsapi_hyperfile_file_ext_epub.so"
   cp "$OUT/libjsapi_hyperfile_file_ext_epub.so" "$LIBS/arm64-orange/libjsapi_hyperfile_file_ext_epub.so"
-  chmod 755 "$LIBS/arm64/libjsapi_hyperfile_local_ops.so" "$LIBS/arm64-orange/libjsapi_hyperfile_local_ops.so" "$LIBS/arm64/libjsapi_hyperfile_file_ext_epub.so" "$LIBS/arm64-orange/libjsapi_hyperfile_file_ext_epub.so"
+  cp "$OUT/libjsapi_fs.so" "$LIBS/arm64/libjsapi_fs.so"
+  cp "$OUT/libjsapi_fs.so" "$LIBS/arm64-orange/libjsapi_fs.so"
+  chmod 755 "$LIBS/arm64/libjsapi_hyperfile_local_ops.so" "$LIBS/arm64-orange/libjsapi_hyperfile_local_ops.so" "$LIBS/arm64/libjsapi_hyperfile_file_ext_epub.so" "$LIBS/arm64-orange/libjsapi_hyperfile_file_ext_epub.so" "$LIBS/arm64/libjsapi_fs.so" "$LIBS/arm64-orange/libjsapi_fs.so"
 else
   cp "$OUT/libjsapi_hyperfile_local_ops.so" "$LIBS/libjsapi_hyperfile_local_ops.so"
   chmod 755 "$LIBS/libjsapi_hyperfile_local_ops.so"
   cp "$OUT/libjsapi_hyperfile_file_ext_epub.so" "$LIBS/libjsapi_hyperfile_file_ext_epub.so"
   chmod 755 "$LIBS/libjsapi_hyperfile_file_ext_epub.so"
+  cp "$OUT/libjsapi_fs.so" "$LIBS/libjsapi_fs.so"
+  chmod 755 "$LIBS/libjsapi_fs.so"
 fi
 
 echo "== ELF checks =="
@@ -110,6 +118,7 @@ if [ "$TARGET" = "arm64" ]; then
     "$LIBS/arm64/libjsapi_hyperfile_http.so"
     "$LIBS/arm64/libjsapi_hyperfile_local_ops.so"
     "$LIBS/arm64/libjsapi_hyperfile_file_ext_epub.so"
+    "$LIBS/arm64/libjsapi_fs.so"
   )
 else
   CHECK_FILES=(
@@ -118,6 +127,7 @@ else
     "$LIBS/libjsapi_hyperfile_http.so"
     "$LIBS/libjsapi_hyperfile_local_ops.so"
     "$LIBS/libjsapi_hyperfile_file_ext_epub.so"
+    "$LIBS/libjsapi_fs.so"
   )
 fi
 for f in "${CHECK_FILES[@]}"; do

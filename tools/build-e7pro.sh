@@ -9,6 +9,10 @@
 # libs/ is unloadable there. So this script uses a Bootlin prebuilt uClibc-ng toolchain and
 # builds player.c with PLAYER_DEVICE=1 (16bpp RGB565 single-buffer fb0 + ffmpeg ALSA output).
 #
+# Produces 7 artifacts: 2 standalone binaries + 5 JSAPI shared libraries (http, local_ops,
+# file_ext_epub, player, fs). fs_plugin.c is the ES module "fs" provider; the previous
+# prebuilt libjsapi_fs.so was a glibc build and has been replaced by this uClibc one.
+#
 # Usage:
 #   bash tools/build-e7pro.sh                 # download toolchain if needed, build, install into libs/
 #   TOOLCHAIN_DIR=/path/to/toolchain bash tools/build-e7pro.sh   # use a pre-provisioned toolchain
@@ -74,7 +78,7 @@ echo "== toolchain: $GCC =="
 "${CC[@]}" --version | head -1
 
 # ---------------------------------------------------------------- builds
-echo "== [1/6] standalone HTTP daemon =="
+echo "== [1/7] standalone HTTP daemon =="
 "${CC[@]}" -O2 -g0 -fno-ident -ffile-prefix-map="$ROOT"=. -static-libgcc \
   -I "$INC" \
   "$ROOT/native/http_server.c" "$ROOT/native/web_shell.c" "$ROOT/native/file_manager.c" \
@@ -82,23 +86,23 @@ echo "== [1/6] standalone HTTP daemon =="
   "$ROOT/native/httpd_main.c" \
   -lpthread -o "$OUT/hyperfile-httpd"
 
-echo "== [2/6] standalone self-updater =="
+echo "== [2/7] standalone self-updater =="
 "${CC[@]}" -O2 -g0 -fno-ident -ffile-prefix-map="$ROOT"=. -static-libgcc \
   -I "$INC" "$ROOT/native/updater_main.c" -o "$OUT/hyperfile-updater"
 
-echo "== [3/6] QuickJS process controller plugin =="
+echo "== [3/7] QuickJS process controller plugin =="
 "${CC[@]}" -shared -fPIC -O2 -g0 -fvisibility=hidden -ffile-prefix-map="$ROOT"=. \
   -static-libgcc -I "$INC" "$ROOT/native/http_controller_plugin.c" -ldl \
   -o "$OUT/libjsapi_hyperfile_http.so"
 
-echo "== [4/6] local operations JSAPI =="
+echo "== [4/7] local operations JSAPI =="
 "${CC[@]}" -shared -fPIC -O2 -g0 -fvisibility=hidden -ffile-prefix-map="$ROOT"=. \
   -static-libgcc -I "$INC" \
   "$ROOT/native/local_ops_plugin.c" "$ROOT/native/app_manager.c" \
   "$ROOT/native/amr_info.c" "$ROOT/native/amr_update.c" \
   -o "$OUT/libjsapi_hyperfile_local_ops.so"
 
-echo "== [5/6] EPUB file extension JSAPI =="
+echo "== [5/7] EPUB file extension JSAPI =="
 "${CC[@]}" -shared -fPIC -O2 -g0 -fvisibility=hidden -ffile-prefix-map="$ROOT"=. \
   -static-libgcc -I "$INC" -I "$INC/third_party" \
   "$ROOT/native/epub_plugin.c" "$ROOT/native/epub_parser.c" \
@@ -106,12 +110,17 @@ echo "== [5/6] EPUB file extension JSAPI =="
   "$ROOT/native/third_party/miniz_tinfl.c" \
   -pthread -o "$OUT/libjsapi_hyperfile_file_ext_epub.so"
 
-echo "== [6/6] video player JSAPI (PLAYER_DEVICE=1) =="
+echo "== [6/7] video player JSAPI (PLAYER_DEVICE=1) =="
 # The one place where the device profile actually changes behaviour: fb depth,
 # blit stride, filter chain pixel format, decoder threads, audio backend.
 "${CC[@]}" -shared -fPIC -O2 -g0 -fvisibility=hidden -ffile-prefix-map="$ROOT"=. \
   -static-libgcc -DPLAYER_DEVICE=1 -I "$INC" "$ROOT/native/player.c" -lpthread \
   -Wl,-soname,libjsapi_player.so -o "$OUT/libjsapi_player.so"
+
+echo "== [7/7] fs JSAPI =="
+"${CC[@]}" -shared -fPIC -O2 -g0 -fvisibility=hidden -ffile-prefix-map="$ROOT"=. \
+  -static-libgcc -I "$INC" "$ROOT/native/fs_plugin.c" \
+  -Wl,-soname,libjsapi_fs.so -o "$OUT/libjsapi_fs.so"
 
 # ---------------------------------------------------------------- self-check
 # Three things must hold or the device rejects the binary at dlopen() time:
@@ -125,6 +134,7 @@ SO_FILES=(
   "$OUT/libjsapi_hyperfile_local_ops.so"
   "$OUT/libjsapi_hyperfile_file_ext_epub.so"
   "$OUT/libjsapi_player.so"
+  "$OUT/libjsapi_fs.so"
 )
 BIN_FILES=(
   "$OUT/hyperfile-httpd"
@@ -175,13 +185,10 @@ cp "$OUT/libjsapi_hyperfile_http.so"        "$LIBS/libjsapi_hyperfile_http.so"
 cp "$OUT/libjsapi_hyperfile_local_ops.so"   "$LIBS/libjsapi_hyperfile_local_ops.so"
 cp "$OUT/libjsapi_hyperfile_file_ext_epub.so" "$LIBS/libjsapi_hyperfile_file_ext_epub.so"
 cp "$OUT/libjsapi_player.so"                "$LIBS/libjsapi_player.so"
+cp "$OUT/libjsapi_fs.so"                    "$LIBS/libjsapi_fs.so"
 cp "$OUT/hyperfile-httpd"                   "$LIBS/libhyperfile-httpd.so"
 cp "$OUT/hyperfile-updater"                 "$LIBS/libhyperfile-updater.so"
 chmod 755 "$LIBS/libhyperfile-httpd.so" "$LIBS/libhyperfile-updater.so"
-
-rm -f "$LIBS/libjsapi_fs.so"
 echo "== installed into libs/ (E7 Pro / uClibc-ng build) =="
-echo "removed libs/libjsapi_fs.so: it is a glibc build we cannot rebuild (no source in this"
-echo "repo, it came from readex-nt). Shipping it would shadow the E7 Pro built-in fs JSAPI"
-echo "with a module that cannot load. FileSystem.js has no shell fallback, so the built-in"
-echo "fs must win; verify import('fs') on device."
+echo "libs/libjsapi_fs.so is built from native/fs_plugin.c with the uClibc-ng toolchain and"
+echo "provides the ES module 'fs' (readdir/stat/exists/mkdir/rm/unlink/readFile/writeFile)."

@@ -41,6 +41,6 @@ npm run build:native:e7pro   # 拉取/复用工具链，按 PLAYER_DEVICE=1 重�
 npm run build                # 打包 AMR
 ```
 
-`tools/build-e7pro.sh` 会自检产物的 `Machine=ARM`、硬浮点标记、`NEEDED` 不含 `libc.so.6`，并确认 `custom_init_jsapis` 已导出；它会移除 glibc 版的 `libs/libjsapi_fs.so`，让宿主的内置 fs JSAPI 生效。机型差异集中在 `native/player.c` 顶部的 `PLAYER_DEVICE` 常量块与 `src/compat/device-profile.js`，页面里不散落型号分支。
+`tools/build-e7pro.sh` 会自检产物的 `Machine=ARM`、硬浮点标记、`NEEDED` 不含 `libc.so.6`，并确认 `custom_init_jsapis` 已导出；`libs/libjsapi_fs.so` 由 `native/fs_plugin.c` 用 uClibc-ng 工具链重编，随包提供 ES 模块 `fs`（readdir/stat/exists/mkdir/rm/unlink/readFile/writeFile）。机型差异集中在 `native/player.c` 顶部的 `PLAYER_DEVICE` 常量块与 `src/compat/device-profile.js`，页面里不散落型号分支。
 
 ⚠️ 截至本次改动，设备已从工作机断开，**所有真机结论均为待验**：软解实际帧率、`ffmpeg -f alsa` 能否出声与时钟、uClibc 产物能否被宿主加载、`import('fs')` 是否命中内置模块、480×640 视口与触控坐标、以及桌面页（按 710×254 横屏条带整页设计，竖屏需重排）的显示效果，都需在接回设备后逐项确认。详见 [docs/E7PRO_PORT.md](<docs/E7PRO_PORT.md>) 与 [docs/E7PRO_PROGRESS.md](<docs/E7PRO_PROGRESS.md>)。

@@ -56,6 +56,7 @@ jobs:
             libs/libjsapi_hyperfile_local_ops.so
             libs/libjsapi_hyperfile_file_ext_epub.so
             libs/libjsapi_player.so
+            libs/libjsapi_fs.so
             libs/libhyperfile-httpd.so
             libs/libhyperfile-updater.so
           )
@@ -73,7 +74,8 @@ jobs:
           for artifact in libs/libjsapi_hyperfile_http.so \
                          libs/libjsapi_hyperfile_local_ops.so \
                          libs/libjsapi_hyperfile_file_ext_epub.so \
-                         libs/libjsapi_player.so; do
+                         libs/libjsapi_player.so \
+                         libs/libjsapi_fs.so; do
             "$READELF" -h "$artifact" | grep -q 'Machine:.*ARM'
             "$READELF" -A "$artifact" | grep -q 'Tag_ABI_VFP_args: VFP registers'
             if "$READELF" -d "$artifact" | grep -E 'NEEDED.*(libc\.so\.6|ld-linux)' ; then
@@ -131,6 +133,7 @@ jobs:
               "libjsapi_hyperfile_http.so": pathlib.Path("libs/libjsapi_hyperfile_http.so"),
               "libjsapi_hyperfile_file_ext_epub.so": pathlib.Path("libs/libjsapi_hyperfile_file_ext_epub.so"),
               "libjsapi_player.so": pathlib.Path("libs/libjsapi_player.so"),
+              "libjsapi_fs.so": pathlib.Path("libs/libjsapi_fs.so"),
           }
 
           with zipfile.ZipFile(package) as archive:
