@@ -71,6 +71,13 @@ const TEXT_Y_PADDING = 24
 export function textGeometry(profile) {
   if (!profile || !profile.layout) return { width: 624, height: 230 }
   const { logicalWidth, logicalHeight } = profile.layout
+  if (logicalHeight > logicalWidth) {
+    // Portrait reader uses a compact top bar + bottom action row instead of side rails.
+    return {
+      width: Math.max(160, logicalWidth - TEXT_X_PADDING),
+      height: Math.max(120, logicalHeight - 56 - 64 - TEXT_Y_PADDING),
+    }
+  }
   return {
     width: Math.max(160, logicalWidth - RAIL_LEFT - RAIL_RIGHT - TEXT_X_PADDING),
     height: Math.max(120, logicalHeight - TEXT_Y_PADDING),
