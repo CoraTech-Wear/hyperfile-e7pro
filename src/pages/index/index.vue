@@ -76,7 +76,7 @@
         <text v-else class="empty-text">此目录为空</text>
       </div>
       <div v-else :class="localBrowserClass">
-        <scroller :class="localShelfClass" :style="{flexDirection: 'row'}" scroll-direction="horizontal" show-scrollbar="false">
+        <scroller :class="localShelfClass" :style="{flexDirection: 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
           <div :class="entryCardClass(entry)" v-for="entry in entries" :key="entry.path" @click="openLocalEntry(entry)">
             <div :class="entry.isDirectory ? 'local-card-folder' : 'local-card-cover'">
               <image class="local-card-icon" :src="iconFor(entry)" />
@@ -179,7 +179,7 @@
 
     <!-- 文件共享：服务与共享目录均为横向卡片 -->
     <div class="page-body share-page" v-else-if="page === 'share'">
-      <scroller class="share-shelf" :style="{flexDirection: 'row'}" scroll-direction="horizontal" show-scrollbar="false">
+      <scroller :class="isPortrait ? 'share-shelf share-shelf-portrait' : 'share-shelf'" :style="{flexDirection: isPortrait ? 'column' : 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
         <div class="share-feature-card">
           <scroller class="card-scroll" scroll-y="true" show-scrollbar="false">
             <text class="section-heading">Wi-Fi 文件共享</text>
@@ -232,7 +232,7 @@
 
     <!-- 设置：每组设置独立成卡片，横向滑动 -->
     <div class="page-body settings-body" v-else-if="page === 'settings'">
-      <scroller class="settings-shelf" :style="{flexDirection: 'row'}" scroll-direction="horizontal" show-scrollbar="false">
+      <scroller :class="isPortrait ? 'settings-shelf settings-shelf-portrait' : 'settings-shelf'" :style="{flexDirection: isPortrait ? 'column' : 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
         <div class="settings-card settings-card-wide">
           <scroller class="card-scroll" scroll-y="true" show-scrollbar="false">
             <text class="section-heading">设备与服务</text>
@@ -290,7 +290,7 @@
     </div>
 
     <div class="page-body apps-body" v-else-if="page === 'apps'">
-      <scroller class="apps-shelf" :style="{flexDirection: 'row'}" scroll-direction="horizontal" show-scrollbar="false">
+      <scroller :class="isPortrait ? 'apps-shelf apps-shelf-portrait' : 'apps-shelf'" :style="{flexDirection: isPortrait ? 'row' : 'row', flexWrap: isPortrait ? 'wrap' : 'nowrap'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
         <div class="app-card" v-for="app in appEntries" :key="app.action" @click="openApp(app)">
           <div class="app-card-icon-box">
             <image class="app-card-icon" :src="app.icon" />
@@ -311,7 +311,7 @@
         <text class="empty-text">没有已安装的应用</text>
       </div>
       <div v-else :class="localBrowserClass">
-        <scroller :class="localShelfClass" :style="{flexDirection: 'row'}" scroll-direction="horizontal" show-scrollbar="false">
+        <scroller :class="localShelfClass" :style="{flexDirection: 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
           <div :class="managedAppCardClass(app)" v-for="app in appManagerEntries" :key="managedEntryKey(app)" @click="selectManagedEntry(app)">
             <div class="local-card-cover">
               <image class="local-card-icon" :src="managedEntryIcon(app)" />
@@ -373,7 +373,7 @@
       <div v-else-if="componentError" class="local-status"><text class="error-text">{{ componentError }}</text></div>
       <div v-else-if="componentReleases.length === 0" class="local-status"><text class="empty-text">暂无可用组件版本</text></div>
       <div v-else :class="localBrowserClass">
-        <scroller :class="localShelfClass" :style="{flexDirection: 'row'}" scroll-direction="horizontal" show-scrollbar="false">
+        <scroller :class="localShelfClass" :style="{flexDirection: 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
           <div :class="componentSelected && componentSelected.id === release.id ? 'local-file-card local-file-card-selected' : 'local-file-card'" v-for="release in componentReleases" :key="release.id" @click="selectComponentRelease(release)">
             <div class="local-card-cover"><image class="local-card-icon" src="/assets/icons/package.png" /></div>
             <div class="local-card-name-viewport"><text class="local-card-name">Video Player</text></div>
@@ -414,7 +414,7 @@
       <div v-else-if="appStoreError" class="local-status"><text class="error-text">{{ appStoreError }}</text></div>
       <div v-else-if="appStoreEntries.length === 0" class="local-status"><text class="empty-text">{{ appStoreStatus || '当前频道暂无可用应用' }}</text></div>
       <div v-else :class="localBrowserClass">
-        <scroller :class="localShelfClass" :style="{flexDirection: 'row'}" scroll-direction="horizontal" show-scrollbar="false">
+        <scroller :class="localShelfClass" :style="{flexDirection: 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
           <div :class="appStoreSelected && appStoreSelected.key === app.key ? 'local-file-card local-file-card-selected' : 'local-file-card'" v-for="app in appStoreEntries" :key="app.key" @click="selectStoreApp(app)">
             <div class="local-card-cover"><image class="local-card-icon" src="/assets/icons/package.png" /></div>
             <div class="local-card-name-viewport"><text class="local-card-name">{{ app.name }}</text></div>
@@ -2439,6 +2439,20 @@ export default {
 .welcome-next-icon { width:50px; height:50px; object-fit:contain; }
 
 .local-browser-portrait { flex-direction:column; }
+.local-shelf-portrait { width:100%; height:0; flex:1; padding:0 10px; flex-direction:row; flex-wrap:wrap; align-content:flex-start; }
+.local-shelf-portrait .local-file-card { width:46%; height:132px; margin-right:2%; margin-bottom:10px; padding:10px; border-radius:16px; }
+.local-shelf-portrait .local-card-cover,.local-shelf-portrait .local-card-folder { height:54px; border-radius:12px; }
+.local-shelf-portrait .local-card-name-viewport { margin-top:6px; }
+.file-detail-panel-portrait { width:100%; height:260px; flex-shrink:0; margin-left:0; margin-top:8px; }
+.about-body-portrait { flex-direction:column; }
+.about-left-portrait { width:100%; height:152px; flex-shrink:0; padding-left:8px; }
+.about-right-panel-portrait { width:100%; height:0; flex:1; padding:8px; }
+
+.share-shelf-portrait,.settings-shelf-portrait { flex-direction:column; padding:8px 12px 20px; }
+.share-shelf-portrait .share-feature-card,.settings-shelf-portrait .settings-card { width:100%; margin-right:0; margin-bottom:12px; flex-shrink:0; }
+.apps-shelf-portrait { flex-direction:row; flex-wrap:wrap; align-content:flex-start; padding:10px 12px; }
+.apps-shelf-portrait .app-card { width:30%; margin-right:3%; margin-bottom:12px; }
+local-browser-portrait { flex-direction:column; }
 .local-shelf-portrait { width:100%; height:0; flex:1; padding:0 8px; flex-direction:row; }
 .file-detail-panel-portrait { width:100%; height:260px; flex-shrink:0; margin-left:0; margin-top:8px; }
 .about-body-portrait { flex-direction:column; }
