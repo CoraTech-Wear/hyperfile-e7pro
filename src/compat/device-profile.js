@@ -59,10 +59,8 @@ export function pageStyles(profile) {
   return { root, content }
 }
 
-// 阅读页文本区尺寸。readex-nt 原值（800×254 横屏 → 624×230）本身就是"屏宽减去左右轨
-// 与内边距"的结果：800-68-76-32=624、254-24=230。因此这里保留同一公式，把屏幕宽高
-// 换成画像值即可，竖屏不必另写一套魔数。CSS 侧 .reader-layout-center 是 flex:1，
-// 已随屏自适应；只有 JS 分页数学需要这个显式尺寸。
+// 阅读页分页尺寸：横屏沿用 readex-nt 的左右工具轨布局；竖屏改为顶部目录/进度栏与
+// 底部翻页工具栏，中间内容区使用完整屏宽。这里的尺寸必须与 reader.vue 的栏高保持同步。
 const RAIL_LEFT = 68
 const RAIL_RIGHT = 76
 const TEXT_X_PADDING = 32
