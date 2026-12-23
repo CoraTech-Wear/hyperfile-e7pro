@@ -46,7 +46,7 @@ export default {
 <style lang="less">
 @import '../../styles/material.less';
 .notification-list { flex:1; padding:12px 16px; }
-.notification-card { margin-bottom:10px; padding:12px 14px; border-radius:12px; background-color:@surface-container; }
+ .notification-card { margin-bottom:10px; padding:14px; border-radius:16px; background-color:@surface-container; }
 .notification-heading,.notification-footer { flex-direction:row; align-items:center; }
 .notification-title { flex:1; color:@on-surface; font-size:14px; font-weight:bold; }
 .notification-state,.notification-percent { color:@on-surface-variant; font-size:11px; }
