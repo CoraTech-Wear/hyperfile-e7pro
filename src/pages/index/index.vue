@@ -944,7 +944,7 @@ export default {
       return this.isPortrait ? { width: '360px', height: '280px', padding: '16px' } : {}
     },
     topbarStyle() {
-      return this.isPortrait ? { height: '54px', padding: '4px 8px' } : {}
+      return this.isPortrait ? { height: '56px', padding: '0 12px' } : {}
     },
     navSegmentStyle() {
       return this.isPortrait ? { height: '38px', padding: '2px' } : {}
@@ -959,7 +959,7 @@ export default {
     },
     topbarIconStyle() {
       return this.isPortrait
-        ? { width: '36px', height: '36px', borderRadius: '18px', marginLeft: '4px' }
+        ? { width: '40px', height: '40px', borderRadius: '16px', marginLeft: '4px' }
         : {}
     },
     pathLabelStyle() {
