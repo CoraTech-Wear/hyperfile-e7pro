@@ -6,7 +6,7 @@
       <div class="top-spacer"></div>
       <div class="icon-btn" @click="openNotifications"><image class="material-icon" src="/assets/icons/history.png" /></div>
     </div>
-    <div class="component-settings-card">
+    <div class="miuix-card component-settings-card">
       <text class="section-heading">下载源</text>
       <text class="setting-description">设置 GitHub Release 下载代理前缀。留空时直接连接 GitHub。</text>
       <input class="component-settings-value" v-model="proxyPrefix" placeholder="https://ghproxy.net/" />
@@ -44,7 +44,7 @@ export default {
 </script>
 <style lang="less">
 @import '../../styles/material.less';
-.component-settings-card { margin:18px; padding:18px; border-radius:14px; background-color:@surface-container; }
-.component-settings-value { min-height:38px; margin:12px 0; padding:8px 10px; justify-content:center; border-radius:8px; background-color:@surface; }
+ .component-settings-card { width:auto; margin:12px; padding:16px; border-radius:16px; background-color:@surface-container; }
+ .component-settings-value { min-height:44px; margin:10px 0; padding:0 12px; border-radius:12px; background-color:@surface-container-high; color:@on-surface; font-size:14px; }
 .component-settings-value text { color:@on-surface; font-size:12px; }
 </style>
