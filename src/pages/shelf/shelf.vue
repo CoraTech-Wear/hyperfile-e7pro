@@ -20,8 +20,8 @@
     </div>
     <div v-else class="shelf-content" :style="shelfContentStyle">
       <scroller class="shelf-book-list" :style="bookListStyle" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
-        <div :class="bookCardClass(book)" v-for="book in books" :key="book.id" @click="selectBook(book)">
-          <div class="local-card-cover">
+        <div :class="bookCardClass(book)" :style="bookCardStyle" v-for="book in books" :key="book.id" @click="selectBook(book)">
+          <div :class="isPortrait ? 'local-card-cover local-card-cover-portrait' : 'local-card-cover'">
             <image class="local-card-icon" src="/assets/icons/text.png" />
           </div>
           <div class="local-card-name-viewport">
@@ -120,6 +120,11 @@ export default {
         marginLeft: '0px',
         marginTop: '8px'
       }
+    },
+    bookCardStyle() {
+      return this.isPortrait
+        ? { width: '48%', height: '144px', marginRight: '2%', marginBottom: '12px', padding: '12px', flexShrink: 0 }
+        : {}
     }
   },
   created() {
@@ -169,9 +174,10 @@ export default {
       return Math.round(((book.progress || 0) + 1) / book.pageCount * 100)
     },
     bookCardClass(book) {
-      return this.selectedBook && this.selectedBook.id === book.id
-        ? 'local-file-card local-file-card-selected'
-        : 'local-file-card'
+      const selected = this.selectedBook && this.selectedBook.id === book.id
+      return this.isPortrait
+        ? (selected ? 'local-file-card local-file-card-portrait local-file-card-selected' : 'local-file-card local-file-card-portrait')
+        : (selected ? 'local-file-card local-file-card-selected' : 'local-file-card')
     },
     selectBook(book) {
       this.selectedBook = this.selectedBook && this.selectedBook.id === book.id ? null : book
