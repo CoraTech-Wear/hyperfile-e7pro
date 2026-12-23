@@ -4,7 +4,7 @@
   - 书架书籍：加入时已预分页，按 chunk 懒加载，进度记忆到 shelf.json
   - 其他文本：保留滚动浏览；ad-hoc 阅读进度记 reader-history.json
   - 设置：字号 / 行距步进器（readex-nt 同款），改动后按比例保持阅读位置
-  几何沿 readex-nt：左轨 68 / 右轨 76 / 文本区 624×230（800×254 横屏）
+  横屏沿用 readex-nt 左右工具轨；E7 Pro 竖屏使用顶部目录栏、底部翻页栏与全宽正文。
 -->
 <template>
   <div :class="readerLayoutClass">
