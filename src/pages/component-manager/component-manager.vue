@@ -272,7 +272,7 @@ export default {
 .component-settings-icon { width:24px; height:24px; }
 .component-title { flex:1; color:@on-surface; font-size:19px; font-weight:bold; }
 .component-notification { width:42px; height:40px; margin-left:8px; align-items:center; justify-content:center; }
- .component-refresh { width:64px; height:38px; align-items:center; justify-content:center; background-color:@surface-container-high; border-radius:14px; }
+  .component-refresh { width:64px; height:40px; align-items:center; justify-content:center; background-color:@surface-container-high; border-radius:16px; }
 .component-refresh text { color:@on-surface; font-size:13px; }
 .component-list { flex:1; width:100%; padding:12px 16px; }
  .component-card { margin-bottom:10px; padding:14px; border-radius:16px; background-color:@surface-container; }
@@ -284,9 +284,9 @@ export default {
 .component-date { margin-top:5px; color:@outline; font-size:10px; }
  .component-actions { flex-direction:row; align-items:center; justify-content:flex-end; margin-left:0; margin-top:10px; }
 .component-installed { color:@primary; font-size:11px; }
- .component-uninstall { min-width:56px; height:36px; margin-left:8px; padding:0 10px; align-items:center; justify-content:center; border-radius:14px; background-color:@error-container; }
+  .component-uninstall { min-width:56px; height:40px; margin-left:8px; padding:0 10px; align-items:center; justify-content:center; border-radius:16px; background-color:@error-container; }
 .component-uninstall-label { color:@on-error-container; font-size:11px; font-weight:bold; }
- .component-install { width:76px; height:42px; margin-left:8px; border-radius:14px; background-color:@primary; align-items:center; justify-content:center; }
+  .component-install { width:76px; height:40px; margin-left:8px; border-radius:16px; background-color:@primary; align-items:center; justify-content:center; }
 .component-install-disabled { opacity:0.5; }
 .component-install-label { color:@on-primary; font-size:12px; font-weight:bold; }
 .component-empty { padding:24px; color:@on-surface-variant; font-size:13px; }
