@@ -19,7 +19,7 @@
       <text class="empty-text">{{ loading ? '正在读取书架…' : '书架空空的，在文件操作里把 TXT、EPUB 或 UMD 加入书架吧' }}</text>
     </div>
     <div v-else class="shelf-content" :style="shelfContentStyle">
-      <scroller class="shelf-book-list" :style="bookListStyle" scroll-direction="horizontal" show-scrollbar="false">
+      <scroller class="shelf-book-list" :style="bookListStyle" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
         <div :class="bookCardClass(book)" v-for="book in books" :key="book.id" @click="selectBook(book)">
           <div class="local-card-cover">
             <image class="local-card-icon" src="/assets/icons/text.png" />
@@ -104,9 +104,11 @@ export default {
       if (!this.isPortrait) return { flexDirection: 'row' }
       return {
         width: '100%',
-        height: this.selectedBook ? '200px' : '0px',
-        flex: this.selectedBook ? 'none' : 1,
-        flexDirection: 'row'
+        height: '0px',
+        flex: 1,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignContent: 'flex-start'
       }
     },
     detailPanelStyle() {
