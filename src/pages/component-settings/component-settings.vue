@@ -45,6 +45,6 @@ export default {
 <style lang="less">
 @import '../../styles/material.less';
  .component-settings-card { width:auto; margin:12px; padding:16px; border-radius:16px; background-color:@surface-container; }
- .component-settings-value { min-height:44px; margin:10px 0; padding:0 12px; border-radius:12px; background-color:@surface-container-high; color:@on-surface; font-size:14px; }
+  .component-settings-value { min-height:44px; margin:10px 0; padding:0 16px; border-radius:16px; background-color:@secondary-container; color:@on-surface; font-size:14px; }
 .component-settings-value text { color:@on-surface; font-size:12px; }
 </style>
