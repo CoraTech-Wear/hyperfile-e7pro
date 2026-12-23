@@ -9,8 +9,7 @@
     <div class="component-settings-card">
       <text class="section-heading">下载源</text>
       <text class="setting-description">设置 GitHub Release 下载代理前缀。留空时直接连接 GitHub。</text>
-      <div class="component-settings-value" @click="editProxy"><text>{{ proxyPrefix || '未设置（GitHub 直连）' }}</text></div>
-      <div class="file-operation-button" @click="editProxy"><text class="file-operation-label">修改代理前缀</text></div>
+      <input class="component-settings-value" v-model="proxyPrefix" placeholder="https://ghproxy.net/" />
       <div class="file-operation-button" @click="saveProxy"><text class="file-operation-label">保存设置</text></div>
       <text v-if="status" class="setting-description">{{ status }}</text>
     </div>
@@ -18,7 +17,6 @@
 </template>
 <script>
 import { fs } from '../../utils/FileSystem/FileSystem.js'
-import { beginTextEdit } from '../../utils/FalconTextInput.js'
 const DIR = '/userdisk/HyperFile_Data/components'
 const FILE = DIR + '/settings.json'
 export default {
@@ -31,14 +29,6 @@ export default {
         const value = JSON.parse(String(await fs.readFile(FILE) || '{}'))
         this.proxyPrefix = String(value.proxyPrefix || '')
       } catch (e) { this.proxyPrefix = '' }
-    },
-    async editProxy() {
-      try {
-        await beginTextEdit({ text: this.proxyPrefix, placeholder: 'https://ghproxy.net/', maxlength: 256, autofocus: true, multiLinesEditVisible: false, enterButtonText: '完成' }, (value, error) => {
-          if (error) this.status = '输入代理地址失败：' + error.message
-          else if (typeof value === 'string') { this.proxyPrefix = value.trim(); this.saveProxy() }
-        })
-      } catch (e) { this.status = '无法打开输入法：' + (e && e.message ? e.message : e) }
     },
     async saveProxy() {
       try {
