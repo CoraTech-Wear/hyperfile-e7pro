@@ -74,6 +74,6 @@ export default {
 .about-channel-option-active { background-color:@primary-container; }
 .about-channel-option-label { color:@on-surface-variant; font-size:11px; }
 .about-channel-option-label-active { color:@on-primary-container; font-size:11px; font-weight:bold; }
- .component-settings-value { min-height:44px; margin:10px 0; padding:0 12px; border-radius:12px; background-color:@surface-container-high; color:@on-surface; font-size:14px; }
+  .component-settings-value { min-height:44px; margin:10px 0; padding:0 16px; border-radius:16px; background-color:@secondary-container; color:@on-surface; font-size:14px; }
 .component-settings-value text { color:@on-surface; font-size:12px; }
 </style>
