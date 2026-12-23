@@ -373,13 +373,13 @@ export default {
 .video-layout-right-content { width:76px; min-height:100%; flex-direction:column; align-items:center; justify-content:center; }
 .video-layout-dialog-host { position:absolute; left:0; right:0; top:0; bottom:0; z-index:40; }
 .video-layout-portrait { flex-direction:column; }
-.video-portrait-header { width:100%; height:64px; flex-shrink:0; flex-direction:row; align-items:center; padding:4px 8px; }
-.video-portrait-back-button { width:48px; height:48px; margin:0; }
+ .video-portrait-header { width:100%; height:56px; flex-shrink:0; flex-direction:row; align-items:center; padding:4px 12px; }
+ .video-portrait-back-button { width:42px; height:42px; margin:0; border-radius:14px; }
 .video-portrait-title { flex:1; min-width:0; margin-left:8px; color:#ffffff; font-size:14px; text-overflow:ellipsis; }
 .video-portrait-time { margin-left:6px; color:#c8c8cf; font-size:11px; }
 .video-layout-center-portrait { width:100%; height:0; min-width:0; flex:1; }
-.video-portrait-controls { width:100%; height:72px; flex-shrink:0; flex-direction:row; align-items:center; justify-content:space-around; padding:0 12px; }
-.video-portrait-control { width:48px; height:48px; margin:0; }
+ .video-portrait-controls { width:100%; height:64px; flex-shrink:0; flex-direction:row; align-items:center; justify-content:space-around; padding:0 12px; }
+ .video-portrait-control { width:42px; height:42px; margin:0; border-radius:14px; }
 
 @import '../../styles/material.less';
 
