@@ -758,7 +758,7 @@ export default {
   position: relative;
   flex-direction: column;
   background-color: #0b0b0f;
-  border-radius: 24px;
+  border-radius: 0px;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -768,7 +768,7 @@ export default {
   top: 0;
   width: 480px;
   height: 640px;
-  border-radius: 24px;
+  border-radius: 0px;
   overflow: hidden;
   background-color: #000000;
 }
@@ -857,7 +857,7 @@ export default {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: 22px;
+  border-radius: 16px;
   background-color: rgba(255, 255, 255, 0.09);
   border-width: 1px;
   border-color: rgba(255, 255, 255, 0.07);
@@ -894,7 +894,7 @@ export default {
   padding: 0 14px;
   align-items: center;
   justify-content: center;
-  border-radius: 15px;
+  border-radius: 12px;
   background-color: rgba(255, 255, 255, 0.14);
 }
 .p-section-btn-text {
@@ -925,7 +925,7 @@ export default {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: 20px;
+  border-radius: 16px;
   background-color: rgba(255, 255, 255, 0.06);
 }
 .p-app-box {
@@ -933,7 +933,7 @@ export default {
   height: 46px;
   align-items: center;
   justify-content: center;
-  border-radius: 14px;
+  border-radius: 12px;
   background-color: rgba(255, 255, 255, 0.10);
 }
 .p-app-icon {
@@ -973,7 +973,7 @@ export default {
   height: 58px;
   align-items: center;
   justify-content: center;
-  border-radius: 29px;
+  border-radius: 16px;
   background-color: rgba(255, 255, 255, 0.10);
 }
 .p-dock-main {
