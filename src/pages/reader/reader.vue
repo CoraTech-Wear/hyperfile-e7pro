@@ -7,32 +7,32 @@
   几何沿 readex-nt：左轨 68 / 右轨 76 / 文本区 624×230（800×254 横屏）
 -->
 <template>
-  <div class="reader-page reader-layout">
-    <div class="reader-layout-back"><div class="reader-layout-back-content">
-      <div class="rail-button back-button" @click="goBack">
+  <div :class="readerLayoutClass">
+    <div class="reader-layout-back" :style="isPortrait ? {left:'4px',top:'4px',width:'48px',height:'48px'} : {}"><div class="reader-layout-back-content" :style="isPortrait ? {width:'48px',height:'48px'} : {}">
+      <div :class="isPortrait ? 'rail-button back-button reader-control-portrait' : 'rail-button back-button'" @click="goBack">
         <image class="material-icon" src="/assets/icons/arrow_back.png" />
       </div>
     </div></div>
-    <div class="reader-layout-left"><scroller class="reader-layout-left-scroll" scroll-y="true" show-scrollbar="false"><div class="reader-layout-left-content"><div class="reader-layout-left-items">
-      <div class="rail-button rail-button-accent" v-if="mode === 'paged' && chapters.length > 0" @click="toggleToc">
+    <div class="reader-layout-left" :style="isPortrait ? {width:'100%',height:'56px',flexShrink:0,paddingTop:'0px'} : {}"><scroller class="reader-layout-left-scroll" :style="isPortrait ? {width:'100%',height:'56px',flex:1} : {}" scroll-y="true" show-scrollbar="false"><div class="reader-layout-left-content" :style="isPortrait ? {width:'100%',minHeight:'56px',flexDirection:'row',alignItems:'center',justifyContent:'flex-start',paddingLeft:'56px'} : {}"><div class="reader-layout-left-items" :style="isPortrait ? {width:'100%',flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingRight:'12px'} : {}">
+      <div :class="isPortrait ? 'rail-button rail-button-accent reader-control-portrait' : 'rail-button rail-button-accent'" v-if="mode === 'paged' && chapters.length > 0" @click="toggleToc">
         <image class="material-icon" src="/assets/icons/description.png" />
       </div>
       <text class="rail-progress" v-if="mode === 'paged'">{{ progressLabel }}</text>
     </div></div></scroller></div>
-    <div class="reader-layout-center">
+    <div class="reader-layout-center" :class="isPortrait ? 'reader-layout-center-portrait' : ''" :style="isPortrait ? {width:'100%',height:'0px',flex:1,minHeight:0,alignItems:'center'} : {}" @touchstart="onReaderTouchStart" @touchend="onReaderTouchEnd">
       <text v-if="mode === 'paged'" class="reader-page-text" :style="textStyle">{{ pageText }}</text>
       <scroller v-else class="reader-scroll-area" :style="readerAreaStyle" scroll-y="true" show-scrollbar="false">
         <text class="reader-scroll-text" :style="textStyle">{{ rawText }}</text>
       </scroller>
     </div>
-    <div class="reader-layout-right"><scroller class="reader-layout-right-scroll" scroll-y="true" show-scrollbar="false"><div class="reader-layout-right-content">
-      <div class="rail-button" v-if="mode === 'paged'" @click="previousPage">
+    <div class="reader-layout-right" :style="isPortrait ? {width:'100%',height:'64px',flexShrink:0,flexDirection:'row'} : {}"><scroller class="reader-layout-right-scroll" :style="isPortrait ? {width:'100%',height:'64px',flex:1} : {}" scroll-y="true" show-scrollbar="false"><div class="reader-layout-right-content" :style="isPortrait ? {width:'100%',minHeight:'64px',flexDirection:'row',alignItems:'center',justifyContent:'space-around'} : {}">
+      <div :class="isPortrait ? 'rail-button reader-control-portrait' : 'rail-button'" v-if="mode === 'paged'" @click="previousPage">
         <image class="material-icon" src="/assets/icons/chevron_left.png" />
       </div>
-      <div class="rail-button" v-if="mode === 'paged'" @click="nextPage">
+      <div :class="isPortrait ? 'rail-button reader-control-portrait' : 'rail-button'" v-if="mode === 'paged'" @click="nextPage">
         <image class="material-icon" src="/assets/icons/chevron_right.png" />
       </div>
-      <div class="rail-button" v-if="!book" @click="toggleSettings">
+      <div :class="isPortrait ? 'rail-button reader-control-portrait' : 'rail-button'" v-if="!book" @click="toggleSettings">
         <image class="material-icon" src="/assets/icons/settings.png" />
       </div>
     </div></scroller></div>
@@ -197,8 +197,15 @@ export default {
   onShow() { if (this && this.loadTarget) this.loadTarget() },
   onHide() { if (this && this.saveProgress) this.saveProgress() },
   computed: {
+    isPortrait() {
+      const layout = globalThis.$deviceProfile && globalThis.$deviceProfile.layout
+      return Boolean(layout) && layout.logicalHeight > layout.logicalWidth
+    },
+    readerLayoutClass() {
+      return this.isPortrait ? 'reader-page reader-layout reader-layout-portrait' : 'reader-page reader-layout'
+    },
     readerAreaStyle() {
-      if (this.mode === 'scroll') return { width: '100%', height: '100%', flex: 1 }
+      if (this.mode === 'scroll') return { width: '100%', height: '0px', flex: 1, minHeight: 0 }
       const geometry = readerTextGeometry()
       return { width: geometry.width + 'px', height: geometry.height + 'px' }
     },
@@ -207,7 +214,8 @@ export default {
       const style = {
         width: this.mode === 'scroll' ? '100%' : geometry.width + 'px',
         fontSize: this.settings.fontSize + 'px',
-        lineHeight: (this.settings.fontSize * this.settings.lineHeight) + 'px'
+        lineHeight: (this.settings.fontSize * this.settings.lineHeight) + 'px',
+        flexShrink: 0
       }
       // 滚动模式的文本必须由内容撑开高度；固定为视口高度会导致 scroller 没有可滚动距离。
       if (this.mode !== 'scroll') style.height = geometry.height + 'px'
@@ -252,6 +260,34 @@ export default {
     },
     onHide() {
       this.saveProgress()
+    },
+    onReaderTouchStart(event) {
+      if (this.mode !== 'paged' || this.busy || this.settingsVisible || this.tocVisible) return
+      const points = event && (event.touches || event.changedTouches)
+      const point = points && points.length ? points[0] : event
+      if (!point) return
+      this._readerTouchStart = {
+        x: Number(point.pageX != null ? point.pageX : point.screenX) || 0,
+        y: Number(point.pageY != null ? point.pageY : point.screenY) || 0
+      }
+    },
+    onReaderTouchEnd(event) {
+      const start = this._readerTouchStart
+      this._readerTouchStart = null
+      if (!start || this.mode !== 'paged' || this.busy || this.settingsVisible || this.tocVisible) return
+      const points = event && (event.changedTouches || event.touches)
+      const point = points && points.length ? points[0] : event
+      if (!point) return
+      const x = Number(point.pageX != null ? point.pageX : point.screenX) || 0
+      const y = Number(point.pageY != null ? point.pageY : point.screenY) || 0
+      const dx = x - start.x
+      const dy = y - start.y
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 48) return
+      if (Math.abs(dy) >= Math.abs(dx)) {
+        if (dy < 0) this.nextPage()
+        else this.previousPage()
+      } else if (dx < 0) this.nextPage()
+      else this.previousPage()
     },
     async loadTarget() {
       if (this._loadingTarget) return
@@ -493,6 +529,11 @@ export default {
 <style lang="less">
 
 .reader-layout { width:100%; height:100%; position:relative; flex-direction:row; }
+.reader-layout-portrait { flex-direction:column; }
+.reader-layout-center-portrait { flex-direction:column; }
+.reader-control-portrait { width:40px; height:40px; border-radius:14px; }
+.reader-scroll-area { width:100%; height:0; flex:1; min-height:0; padding:14px 20px; flex-direction:column; }
+.reader-scroll-text { width:100%; color:#e7e7e7; flex-shrink:0; }
 .reader-layout-back { position:absolute; left:0; top:8px; width:68px; height:52px; align-items:center; justify-content:center; z-index:20; }
 .reader-layout-back-content { width:68px; height:52px; flex-direction:row; align-items:center; justify-content:center; }
 .reader-layout-left { width:68px; height:100%; flex-shrink:0; flex-direction:column; padding-top:64px; }
