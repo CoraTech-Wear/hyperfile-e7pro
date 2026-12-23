@@ -539,9 +539,7 @@
     <div class="dialog-mask" v-if="showRename">
       <div class="dialog-card" :style="dialogCardStyle">
         <text class="dialog-title">重命名</text>
-        <div class="text-input" @click="EditRename">
-          <text :class="renameValue ? 'text-input-value' : 'text-input-placeholder'">{{ renameValue || '点击输入新文件名' }}</text>
-        </div>
+        <input class="text-input" v-model="renameValue" placeholder="输入新文件名" maxlength="128" />
         <div class="dialog-actions">
           <div class="dialog-button" @click="CancelRename">
             <text class="dialog-button-label">取消</text>
@@ -684,7 +682,6 @@ import { withTimeout } from '../../utils/async.js'
 import { setReaderTarget, getReaderSettings, loadReaderSettings } from '../../utils/ReaderSession.js'
 import { addBook } from '../../utils/Bookshelf.js'
 import BuildInfo from '../../utils/BuildInfo.js'
-import { beginTextEdit } from '../../utils/FalconTextInput.js'
 import { addNotification, updateNotification, completeNotification } from '../../utils/Notifications.js'
 const HYPERFILE_APP_ID = '8026111800000002'
 const MINIAPP_PACKAGE_DIR = '/userdisk/miniapp/data/mini_app/pkg'
@@ -825,9 +822,6 @@ export default {
       moveError: '',
       showRename: false,
       renameValue: '',
-      renameInputSession: null,
-      renameInputGeneration: 0,
-      renameInputPending: false,
       showDelete: false,
       showInstallConfirm: false,
       pendingInstallPath: '',
@@ -2150,43 +2144,8 @@ export default {
       this.renameValue = entry.name
       this.showRename = true
     },
-    async EditRename() {
-      if (this.renameInputPending) return
-      const generation = ++this.renameInputGeneration
-      this.renameInputPending = true
-      try {
-        const session = await beginTextEdit({
-          text: this.renameValue,
-          placeholder: '输入新名称',
-          maxlength: 128,
-          autofocus: true,
-          showCursor: true,
-          cursorColor: '#6750A4',
-          cursorSize: 24,
-          multiLinesEditVisible: false,
-          enterButtonText: '完成'
-        }, (value, error) => {
-          if (generation !== this.renameInputGeneration) return
-          this.renameInputPending = false
-          this.renameInputSession = null
-          if (error) this.showToast('输入法返回失败：' + error.message)
-          else if (typeof value === 'string') this.renameValue = value
-        })
-        if (generation !== this.renameInputGeneration || !this.renameInputPending) session.close()
-        else this.renameInputSession = session
-      } catch (e) {
-        if (generation === this.renameInputGeneration) {
-          this.renameInputPending = false
-          this.showToast('无法打开输入法：' + (e && e.message ? e.message : e))
-        }
-      }
-    },
     CancelRename() {
       this.showRename = false
-      this.renameInputGeneration++
-      this.renameInputPending = false
-      if (this.renameInputSession) this.renameInputSession.close()
-      this.renameInputSession = null
     },
     async ConfirmRename() {
       const entry = this.selectedEntry
