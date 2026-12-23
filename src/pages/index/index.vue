@@ -180,7 +180,7 @@
     <!-- 文件共享：服务与共享目录均为横向卡片 -->
     <div class="page-body share-page" v-else-if="page === 'share'">
       <scroller :class="isPortrait ? 'share-shelf share-shelf-portrait' : 'share-shelf'" :style="{flexDirection: isPortrait ? 'column' : 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
-        <div class="share-feature-card">
+        <div :class="isPortrait ? 'share-feature-card share-feature-card-portrait' : 'share-feature-card'">
           <scroller class="card-scroll" scroll-y="true" show-scrollbar="false">
             <text class="section-heading">Wi-Fi 文件共享</text>
             <text class="section-subtitle">{{ running ? '手机或电脑连接同一 Wi-Fi 后扫码访问' : '启动服务后，通过浏览器传输和管理文件' }}</text>
@@ -196,7 +196,7 @@
             <text class="share-footnote">网页端支持上传、下载、复制、删除和 AMR 安装</text>
           </scroller>
         </div>
-        <div class="share-directory-card">
+        <div :class="isPortrait ? 'share-directory-card share-directory-card-portrait' : 'share-directory-card'">
           <scroller class="card-scroll" scroll-y="true" show-scrollbar="false">
             <text class="section-heading">共享目录</text>
             <text class="share-directory-path">/userdisk/Favorite/HyperFile</text>
@@ -233,7 +233,7 @@
     <!-- 设置：每组设置独立成卡片，横向滑动 -->
     <div class="page-body settings-body" v-else-if="page === 'settings'">
       <scroller :class="isPortrait ? 'settings-shelf settings-shelf-portrait' : 'settings-shelf'" :style="{flexDirection: isPortrait ? 'column' : 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
-        <div class="settings-card settings-card-wide">
+        <div :class="isPortrait ? 'settings-card settings-card-wide settings-card-portrait' : 'settings-card settings-card-wide'">
           <scroller class="card-scroll" scroll-y="true" show-scrollbar="false">
             <text class="section-heading">设备与服务</text>
             <div class="setting-line">
@@ -2448,16 +2448,13 @@ export default {
 .about-left-portrait { width:100%; height:152px; flex-shrink:0; padding-left:8px; }
 .about-right-panel-portrait { width:100%; height:0; flex:1; padding:8px; }
 
-.share-shelf-portrait,.settings-shelf-portrait { flex-direction:column; padding:8px 12px 20px; }
-.share-shelf-portrait .share-feature-card,.settings-shelf-portrait .settings-card { width:100%; margin-right:0; margin-bottom:12px; flex-shrink:0; }
+.share-shelf-portrait { flex-direction:column; padding:8px 12px 20px; }
+.settings-shelf-portrait { flex-direction:column; padding:8px 12px 20px; }
+.share-feature-card-portrait { width:100%; margin-right:0; margin-bottom:12px; flex-shrink:0; }
+.share-directory-card-portrait { width:100%; margin-right:0; margin-bottom:12px; flex-shrink:0; }
+.settings-card-portrait { width:100%; margin-right:0; margin-bottom:12px; flex-shrink:0; }
 .apps-shelf-portrait { flex-direction:row; flex-wrap:wrap; align-content:flex-start; padding:10px 12px; }
 .apps-shelf-portrait .app-card { width:30%; margin-right:3%; margin-bottom:12px; }
-local-browser-portrait { flex-direction:column; }
-.local-shelf-portrait { width:100%; height:0; flex:1; padding:0 8px; flex-direction:row; }
-.file-detail-panel-portrait { width:100%; height:260px; flex-shrink:0; margin-left:0; margin-top:8px; }
-.about-body-portrait { flex-direction:column; }
-.about-left-portrait { width:100%; height:152px; flex-shrink:0; padding-left:8px; }
-.about-right-panel-portrait { width:100%; height:0; flex:1; padding:8px; }
 
 .app-store-body { flex-direction:column; }
 .app-store-toolbar { min-height:52px; padding:6px 16px; flex-direction:row; align-items:center; justify-content:space-between; background-color:@surface-container-low; }
