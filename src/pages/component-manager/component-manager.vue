@@ -275,14 +275,14 @@ export default {
 .component-refresh { width:64px; height:40px; align-items:center; justify-content:center; background-color:@surface-container; border-radius:20px; }
 .component-refresh text { color:@on-surface; font-size:13px; }
 .component-list { flex:1; width:100%; padding:12px 16px; }
-.component-card { margin-bottom:10px; padding:14px; border-radius:14px; background-color:@surface-container; }
-.component-card-main { flex-direction:row; align-items:center; }
+ .component-card { margin-bottom:10px; padding:14px; border-radius:16px; background-color:@surface-container; }
+ .component-card-main { flex-direction:column; align-items:stretch; }
 .component-card-copy { flex:1; }
 .component-name { color:@on-surface; font-size:16px; font-weight:bold; }
 .component-version { margin-top:4px; color:@primary; font-size:12px; }
 .component-description { margin-top:4px; color:@on-surface-variant; font-size:12px; }
 .component-date { margin-top:5px; color:@outline; font-size:10px; }
-.component-actions { flex-direction:row; align-items:center; margin-left:12px; }
+ .component-actions { flex-direction:row; align-items:center; justify-content:flex-end; margin-left:0; margin-top:10px; }
 .component-installed { color:@primary; font-size:11px; }
 .component-uninstall { min-width:56px; height:32px; margin-left:8px; padding:0 10px; align-items:center; justify-content:center; border-radius:8px; background-color:@error-container; }
 .component-uninstall-label { color:@on-error-container; font-size:11px; font-weight:bold; }
