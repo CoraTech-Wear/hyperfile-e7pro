@@ -38,9 +38,7 @@
       <div class="shelf-setting-card shelf-book-info-card" v-if="book">
         <text class="section-heading">书籍信息</text>
         <text class="shelf-book-info">{{ book.pageCount }} 页 · 已读 {{ percentOf(book) }}%</text>
-        <div class="text-input shelf-rename-input" @click="EditBookName">
-          <text :class="renameValue ? 'text-input-value' : 'text-input-placeholder'">{{ renameValue || '点击输入书籍名称' }}</text>
-        </div>
+        <input class="text-input shelf-rename-input" v-model="renameValue" placeholder="输入书籍名称" maxlength="128" />
         <div class="shelf-setting-save" @click="renameSelected">
           <text class="shelf-setting-save-label">保存书名</text>
         </div>
@@ -75,7 +73,6 @@
 import { listBooks, updateBookSettings, renameBook } from '../../utils/Bookshelf.js'
 import { getReaderSettings, setReaderSettings, loadReaderSettings } from '../../utils/ReaderSession.js'
 import { withTimeout } from '../../utils/async.js'
-import { beginTextEdit } from '../../utils/FalconTextInput.js'
 
 export default {
   name: 'shelf-settings',
@@ -88,9 +85,6 @@ export default {
       loadPromise: null,
       draftSettings: { fontSize: 17, lineHeight: 1.55 },
       renameValue: '',
-      renameInputSession: null,
-      renameInputGeneration: 0,
-      renameInputPending: false,
       repaginateConfirm: false,
       repaginating: false,
       toast: ''
@@ -106,7 +100,6 @@ export default {
   onNewOptions() { if (this && this.load) this.load(true) },
   methods: {
     onUnload() {
-      this.closeBookNameInput()
     },
     onDestroy() {
       this.closeBookNameInput()
@@ -194,43 +187,6 @@ export default {
       } finally {
         this.repaginating = false
       }
-    },
-    async EditBookName() {
-      if (this.renameInputPending) return
-      const generation = ++this.renameInputGeneration
-      this.renameInputPending = true
-      try {
-        const session = await beginTextEdit({
-          text: this.renameValue,
-          placeholder: '输入书籍名称',
-          maxlength: 128,
-          autofocus: true,
-          showCursor: true,
-          cursorColor: '#6750A4',
-          cursorSize: 24,
-          multiLinesEditVisible: false,
-          enterButtonText: '完成'
-        }, (value, error) => {
-          if (generation !== this.renameInputGeneration) return
-          this.renameInputPending = false
-          this.renameInputSession = null
-          if (error) this.showToast('输入法返回失败：' + error.message)
-          else if (typeof value === 'string') this.renameValue = value
-        })
-        if (generation !== this.renameInputGeneration || !this.renameInputPending) session.close()
-        else this.renameInputSession = session
-      } catch (e) {
-        if (generation === this.renameInputGeneration) {
-          this.renameInputPending = false
-          this.showToast('无法打开输入法：' + (e && e.message ? e.message : e))
-        }
-      }
-    },
-    closeBookNameInput() {
-      this.renameInputGeneration++
-      this.renameInputPending = false
-      if (this.renameInputSession) this.renameInputSession.close()
-      this.renameInputSession = null
     },
     async renameSelected() {
       if (!this.book) return
