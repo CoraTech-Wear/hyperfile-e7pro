@@ -311,7 +311,7 @@
         <text class="empty-text">没有已安装的应用</text>
       </div>
       <div v-else :class="localBrowserClass">
-        <scroller :class="localShelfClass" :style="{flexDirection: 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
+        <scroller :class="localShelfClass" :style="localShelfStyle" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
           <div :class="managedAppCardClass(app)" :style="localFileCardStyle" v-for="app in appManagerEntries" :key="managedEntryKey(app)" @click="selectManagedEntry(app)">
             <div :class="isPortrait ? 'local-card-cover local-card-cover-portrait' : 'local-card-cover'" :style="localCardCoverStyle">
               <image class="local-card-icon" :src="managedEntryIcon(app)" />
@@ -373,7 +373,7 @@
       <div v-else-if="componentError" class="local-status"><text class="error-text">{{ componentError }}</text></div>
       <div v-else-if="componentReleases.length === 0" class="local-status"><text class="empty-text">暂无可用组件版本</text></div>
       <div v-else :class="localBrowserClass">
-        <scroller :class="localShelfClass" :style="{flexDirection: 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
+        <scroller :class="localShelfClass" :style="localShelfStyle" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
           <div :class="componentSelected && componentSelected.id === release.id ? (isPortrait ? 'local-file-card local-file-card-portrait local-file-card-selected' : 'local-file-card local-file-card-selected') : (isPortrait ? 'local-file-card local-file-card-portrait' : 'local-file-card')" :style="localFileCardStyle" v-for="release in componentReleases" :key="release.id" @click="selectComponentRelease(release)">
             <div :class="isPortrait ? 'local-card-cover local-card-cover-portrait' : 'local-card-cover'" :style="localCardCoverStyle"><image class="local-card-icon" src="/assets/icons/package.png" /></div>
             <div class="local-card-name-viewport"><text class="local-card-name">Video Player</text></div>
@@ -414,7 +414,7 @@
       <div v-else-if="appStoreError" class="local-status"><text class="error-text">{{ appStoreError }}</text></div>
       <div v-else-if="appStoreEntries.length === 0" class="local-status"><text class="empty-text">{{ appStoreStatus || '当前频道暂无可用应用' }}</text></div>
       <div v-else :class="localBrowserClass">
-        <scroller :class="localShelfClass" :style="{flexDirection: 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
+        <scroller :class="localShelfClass" :style="localShelfStyle" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
           <div :class="appStoreSelected && appStoreSelected.key === app.key ? (isPortrait ? 'local-file-card local-file-card-portrait local-file-card-selected' : 'local-file-card local-file-card-selected') : (isPortrait ? 'local-file-card local-file-card-portrait' : 'local-file-card')" :style="localFileCardStyle" v-for="app in appStoreEntries" :key="app.key" @click="selectStoreApp(app)">
             <div class="local-card-cover"><image class="local-card-icon" src="/assets/icons/package.png" /></div>
             <div class="local-card-name-viewport"><text class="local-card-name">{{ app.name }}</text></div>
