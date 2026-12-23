@@ -198,20 +198,20 @@ export default {
   onHide() { if (this && this.saveProgress) this.saveProgress() },
   computed: {
     readerAreaStyle() {
+      if (this.mode === 'scroll') return { width: '100%', height: '100%', flex: 1 }
       const geometry = readerTextGeometry()
-      return {
-        width: geometry.width + 'px',
-        height: geometry.height + 'px'
-      }
+      return { width: geometry.width + 'px', height: geometry.height + 'px' }
     },
     textStyle() {
       const geometry = readerTextGeometry()
-      return {
-        width: geometry.width + 'px',
-        height: geometry.height + 'px',
+      const style = {
+        width: this.mode === 'scroll' ? '100%' : geometry.width + 'px',
         fontSize: this.settings.fontSize + 'px',
         lineHeight: (this.settings.fontSize * this.settings.lineHeight) + 'px'
       }
+      // 滚动模式的文本必须由内容撑开高度；固定为视口高度会导致 scroller 没有可滚动距离。
+      if (this.mode !== 'scroll') style.height = geometry.height + 'px'
+      return style
     },
     pageText() {
       if (this.book) {
@@ -499,7 +499,9 @@ export default {
 .reader-layout-left-scroll { width:68px; height:0; flex:1; }
 .reader-layout-left-content { width:68px; min-height:100%; flex-direction:column; align-items:center; justify-content:center; }
 .reader-layout-left-items { width:52px; align-self:center; flex-direction:column; align-items:center; justify-content:center; }
-.reader-layout-center { width:0; min-width:0; height:100%; flex:1; flex-direction:column; }
+.reader-layout-center { width:0; min-width:0; height:100%; flex:1; min-height:0; flex-direction:column; }
+.reader-scroll-area { width:100%; height:100%; flex:1; min-height:0; padding:16px 18px; }
+.reader-scroll-text { width:100%; color:#e7e7e7; }
 .reader-layout-right { width:76px; height:100%; flex-shrink:0; flex-direction:column; }
 .reader-layout-right-scroll { width:76px; height:0; flex:1; }
 .reader-layout-right-content { width:76px; min-height:100%; flex-direction:column; align-items:center; justify-content:center; }
