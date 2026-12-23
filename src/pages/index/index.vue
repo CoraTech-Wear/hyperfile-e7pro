@@ -316,7 +316,7 @@
             <div :class="isPortrait ? 'local-card-cover local-card-cover-portrait' : 'local-card-cover'" :style="localCardCoverStyle">
               <image class="local-card-icon" :src="managedEntryIcon(app)" />
             </div>
-            <div class="local-card-name-viewport">
+            <div :class="isPortrait ? 'local-card-name-viewport local-card-name-viewport-portrait' : 'local-card-name-viewport'">
               <text class="local-card-name">{{ app.name || app.appid }}</text>
             </div>
             <text class="local-card-meta">{{ managedEntryMeta(app) }}</text>
@@ -376,7 +376,7 @@
         <scroller :class="localShelfClass" :style="localShelfStyle" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
           <div :class="componentSelected && componentSelected.id === release.id ? (isPortrait ? 'local-file-card local-file-card-portrait local-file-card-selected' : 'local-file-card local-file-card-selected') : (isPortrait ? 'local-file-card local-file-card-portrait' : 'local-file-card')" :style="localFileCardStyle" v-for="release in componentReleases" :key="release.id" @click="selectComponentRelease(release)">
             <div :class="isPortrait ? 'local-card-cover local-card-cover-portrait' : 'local-card-cover'" :style="localCardCoverStyle"><image class="local-card-icon" src="/assets/icons/package.png" /></div>
-            <div class="local-card-name-viewport"><text class="local-card-name">Video Player</text></div>
+            <div :class="isPortrait ? 'local-card-name-viewport local-card-name-viewport-portrait' : 'local-card-name-viewport'"><text class="local-card-name">Video Player</text></div>
             <text class="local-card-meta">{{ release.tag_name }}</text>
           </div>
         </scroller>
@@ -417,7 +417,7 @@
         <scroller :class="localShelfClass" :style="localShelfStyle" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
           <div :class="appStoreSelected && appStoreSelected.key === app.key ? (isPortrait ? 'local-file-card local-file-card-portrait local-file-card-selected' : 'local-file-card local-file-card-selected') : (isPortrait ? 'local-file-card local-file-card-portrait' : 'local-file-card')" :style="localFileCardStyle" v-for="app in appStoreEntries" :key="app.key" @click="selectStoreApp(app)">
             <div class="local-card-cover"><image class="local-card-icon" src="/assets/icons/package.png" /></div>
-            <div class="local-card-name-viewport"><text class="local-card-name">{{ app.name }}</text></div>
+            <div :class="isPortrait ? 'local-card-name-viewport local-card-name-viewport-portrait' : 'local-card-name-viewport'"><text class="local-card-name">{{ app.name }}</text></div>
             <text class="local-card-meta">{{ app.version }} · {{ app.sourceType === 'release' ? 'Nightly' : 'Release' }}</text>
           </div>
         </scroller>
