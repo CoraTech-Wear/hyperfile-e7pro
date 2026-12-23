@@ -11,7 +11,7 @@
     <div class="local-status" v-if="loading || (!isDefault && !book)">
       <text class="empty-text">{{ loading ? '正在读取书籍设置…' : '书籍不存在或已删除' }}</text>
     </div>
-    <scroller v-else class="shelf-settings-shelf" :style="{flexDirection: 'row'}" scroll-direction="horizontal" show-scrollbar="false">
+    <scroller v-else class="shelf-settings-shelf" scroll-y="true" show-scrollbar="false">
       <div class="shelf-setting-card">
         <text class="section-heading">{{ book ? '阅读排版' : '默认阅读设置' }}</text>
         <div class="shelf-setting-row" :style="{flexDirection: 'row'}">
