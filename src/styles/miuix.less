@@ -1,219 +1,88 @@
 // HyperApps 的 Falcon/Weex UI 适配层：按 Compose Miuix 的公开组件语义复刻视觉，
- // 不引入 Compose 运行时。映射：Card/CardDefaults、BasicComponent、Preference、
- // SmallTopAppBar/IconButton、TextField、Button。设备目标为 480×640 竖屏。
-@import 'md-color.less';
-
-/* SmallTopAppBar + IconButton */
-.app-topbar,
+// 不引入 Compose 运行时。映射：Card/CardDefaults、BasicComponent、Preference、
+// SmallTopAppBar/IconButton、TextField、Button。设备目标为 480×640 竖屏。
+.app-topbar {
+  width: 100%; height: 56px; min-height: 56px; padding: 0 12px;
+  flex-direction: row; align-items: center; flex-shrink: 0;
+}
 .component-manager-header {
-  width: 100%;
-  height: 56px;
-  min-height: 56px;
-  padding: 0 12px;
-  flex-direction: row;
-  align-items: center;
-  flex-shrink: 0;
+  width: 100%; height: 56px; min-height: 56px; padding: 0 12px;
+  flex-direction: row; align-items: center; flex-shrink: 0;
 }
-.app-title,
-.component-title {
-  color: @on-surface;
-  font-size: 19px;
-  font-weight: 600;
-}
-.icon-btn,
-.icon-btn-accent {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  align-items: center;
-  justify-content: center;
-  background-color: @surface-container-high;
-}
-.icon-btn-accent {
-  background-color: @primary-container;
-}
-.material-icon,
-.component-settings-icon {
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
-}
+.app-title { color: @on-surface; font-size: 19px; font-weight: 600; }
+.component-title { color: @on-surface; font-size: 19px; font-weight: 600; }
+.icon-btn,.icon-btn-accent { width: 42px; height: 42px; border-radius: 14px; align-items: center; justify-content: center; background-color: @surface-container-high; }
+.icon-btn-accent { background-color: @primary-container; }
+.material-icon,.component-settings-icon { width: 22px; height: 22px; object-fit: contain; }
 
-/* Card: Miuix CardDefaults uses a 16dp corner and zero implicit inner padding. */
-.miuix-card,
-.component-settings-card,
-.app-update-card,
-.component-card,
-.notification-card,
-.shelf-setting-card,
-.shelf-detail-panel,
-.file-detail-panel,
-.reader-panel,
-.toc-panel,
-.dialog-card {
-  border-radius: 16px;
-  background-color: @surface-container;
-}
-.local-file-card,
-.app-card,
-.settings-card,
-.share-feature-card,
-.share-directory-card,
-.share-info-card {
-  border-radius: 16px;
-  background-color: @surface-container;
-}
+.miuix-card { border-radius: 16px; background-color: @surface-container; }
+.component-settings-card { border-radius: 16px; background-color: @surface-container; }
+.app-update-card { border-radius: 16px; background-color: @surface-container; }
+.component-card { border-radius: 16px; background-color: @surface-container; }
+.notification-card { border-radius: 16px; background-color: @surface-container; }
+.shelf-setting-card { border-radius: 16px; background-color: @surface-container; }
+.shelf-detail-panel { border-radius: 16px; background-color: @surface-container; }
+.file-detail-panel { border-radius: 16px; background-color: @surface-container; }
+.reader-panel { border-radius: 16px; background-color: @surface-container; }
+.toc-panel { border-radius: 16px; background-color: @surface-container; }
+.dialog-card { border-radius: 16px; background-color: @surface-container; }
+.local-file-card { border-radius: 16px; background-color: @surface-container; }
+.app-card { border-radius: 16px; background-color: @surface-container; }
+.settings-card { border-radius: 16px; background-color: @surface-container; }
+.share-feature-card { border-radius: 16px; background-color: @surface-container; }
+.share-directory-card { border-radius: 16px; background-color: @surface-container; }
+.share-info-card { border-radius: 16px; background-color: @surface-container; }
 
-/* SmallTitle / section heading */
-.section-heading,
-.miuix-section-title {
-  color: @on-surface;
-  font-size: 15px;
-  font-weight: 600;
-}
-.miuix-section-title {
-  margin: 12px 16px 6px;
-}
+.section-heading { color: @on-surface; font-size: 15px; font-weight: 600; }
+.miuix-section-title { color: @on-surface; font-size: 13px; font-weight: 600; margin: 12px 16px 6px; }
+.setting-line { min-height: 58px; padding: 8px 4px; flex-direction: row; align-items: center; }
+.miuix-preference { min-height: 58px; padding: 8px 14px; flex-direction: row; align-items: center; }
+.setting-copy { flex: 1; min-width: 0; flex-direction: column; }
+.miuix-preference-copy { flex: 1; min-width: 0; flex-direction: column; }
+.setting-name { color: @on-surface; font-size: 14px; font-weight: 500; }
+.miuix-preference-title { color: @on-surface; font-size: 14px; font-weight: 500; }
+.setting-description { color: @on-surface-variant; font-size: 12px; margin-top: 3px; }
+.miuix-preference-summary { color: @on-surface-variant; font-size: 12px; margin-top: 3px; }
+.setting-value { color: @on-surface-variant; font-size: 12px; margin-left: 10px; flex-shrink: 0; }
+.miuix-preference-end { color: @on-surface-variant; font-size: 12px; margin-left: 10px; flex-shrink: 0; }
+.setting-divider { height: 1px; background-color: @outline-variant; }
+.miuix-divider { height: 1px; background-color: @outline-variant; margin-left: 14px; }
 
-/* BasicComponent / ArrowPreference / SwitchPreference row semantics */
-.setting-line,
-.miuix-preference {
-  min-height: 58px;
-  padding: 8px 4px;
-  flex-direction: row;
-  align-items: center;
-}
-.setting-copy,
-.miuix-preference-copy {
-  flex: 1;
-  min-width: 0;
-  flex-direction: column;
-}
-.setting-name,
-.miuix-preference-title {
-  color: @on-surface;
-  font-size: 14px;
-  font-weight: 500;
-}
-.setting-description,
-.miuix-preference-summary {
-  color: @on-surface-variant;
-  font-size: 12px;
-  margin-top: 3px;
-}
-.setting-value,
-.miuix-preference-end {
-  color: @on-surface-variant;
-  font-size: 12px;
-  margin-left: 10px;
-  flex-shrink: 0;
-}
-.setting-divider,
-.miuix-divider {
-  height: 1px;
-  background-color: @outline-variant;
-}
+.component-settings-value { width: 100%; min-height: 44px; margin: 10px 0; padding: 0 12px; border-radius: 12px; background-color: @surface-container-high; color: @on-surface; font-size: 14px; }
+.miuix-text-field { min-height: 44px; padding: 0 12px; border-radius: 12px; background-color: @surface-container-high; color: @on-surface; font-size: 14px; }
+.file-operation-button { min-height: 42px; padding: 0 14px; border-radius: 14px; background-color: @surface-container-high; }
+.primary-action { min-height: 42px; border-radius: 14px; }
+.component-install { min-height: 42px; border-radius: 14px; }
+.shelf-setting-save { min-height: 42px; border-radius: 14px; }
+.miuix-button-primary { min-height: 42px; padding: 0 16px; border-radius: 14px; background-color: @primary; align-items: center; justify-content: center; }
+.miuix-button-tonal { min-height: 42px; padding: 0 14px; border-radius: 14px; background-color: @secondary-container; align-items: center; justify-content: center; }
+.file-operation-label { font-size: 13px; font-weight: 600; }
+.primary-action-label { font-size: 13px; font-weight: 600; }
+.component-install-label { font-size: 13px; font-weight: 600; }
+.shelf-setting-save-label { font-size: 13px; font-weight: 600; }
+.miuix-button-label { font-size: 13px; font-weight: 600; }
 
-/* TextField: keep the platform's native input for IME compatibility. */
-.component-settings-value,
-.miuix-text-field,
-input {
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 12px;
-  background-color: @surface-container-high;
-  color: @on-surface;
-  font-size: 14px;
-}
-.component-settings-value {
-  width: 100%;
-  margin: 10px 0;
-}
-
-/* Button / tonal button */
-.file-operation-button,
-.primary-action,
-.component-install,
-.shelf-setting-save,
-.miuix-button-primary {
-  min-height: 42px;
-  border-radius: 14px;
-}
-.file-operation-button {
-  padding: 0 14px;
-  background-color: @surface-container-high;
-}
-.primary-action,
-.component-install,
-.shelf-setting-save,
-.miuix-button-primary {
-  background-color: @primary;
-}
-.miuix-button-tonal {
-  min-height: 42px;
-  padding: 0 14px;
-  border-radius: 14px;
-  background-color: @secondary-container;
-  align-items: center;
-  justify-content: center;
-}
-.file-operation-label,
-.primary-action-label,
-.component-install-label,
-.shelf-setting-save-label,
-.miuix-button-label {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-/* Segmented controls use a shared tonal track and a selected container. */
-.nav-segment,
-.segment,
-.about-channel-switch {
-  border-radius: 16px;
-  background-color: @surface-container-high;
-}
-.nav-item-active,
-.segment-item-active,
-.about-channel-option-active {
-  border-radius: 13px;
-  background-color: @primary-container;
-}
-.nav-item,
-.segment-item,
-.about-channel-option {
-  border-radius: 13px;
-}
-
-/* Miuix-like vertical list/card rhythm for the 480×640 target. */
-.local-file-card,
-.app-card,
-.component-card,
-.notification-card,
-.shelf-setting-card,
-.settings-card,
-.share-feature-card,
-.share-directory-card,
-.share-info-card {
-  margin-bottom: 10px;
-  padding: 12px;
-}
-.local-file-card-selected {
-  background-color: @primary-container;
-}
-.local-card-cover,
-.local-card-folder {
-  border-radius: 12px;
-}
-.setting-action-card {
-  border-radius: 12px;
-  background-color: @surface-container-high;
-}
-.reader-panel,
-.toc-panel {
-  padding: 16px;
-}
-.component-install,
-.shelf-setting-save {
-  border-radius: 14px;
-}
+.nav-segment { border-radius: 16px; background-color: @surface-container-high; }
+.segment { border-radius: 16px; background-color: @surface-container-high; }
+.about-channel-switch { border-radius: 16px; background-color: @surface-container-high; }
+.nav-item-active { border-radius: 13px; background-color: @primary-container; }
+.segment-item-active { border-radius: 13px; background-color: @primary-container; }
+.about-channel-option-active { border-radius: 13px; background-color: @primary-container; }
+.nav-item { border-radius: 13px; }
+.segment-item { border-radius: 13px; }
+.about-channel-option { border-radius: 13px; }
+.local-file-card { margin-bottom: 10px; padding: 12px; }
+.app-card { margin-bottom: 10px; padding: 12px; }
+.component-card { margin-bottom: 10px; padding: 12px; }
+.notification-card { margin-bottom: 10px; padding: 12px; }
+.shelf-setting-card { margin-bottom: 10px; padding: 12px; }
+.settings-card { margin-bottom: 10px; padding: 12px; }
+.share-feature-card { margin-bottom: 10px; padding: 12px; }
+.share-directory-card { margin-bottom: 10px; padding: 12px; }
+.share-info-card { margin-bottom: 10px; padding: 12px; }
+.local-file-card-selected { background-color: @primary-container; }
+.local-card-cover { border-radius: 12px; }
+.local-card-folder { border-radius: 12px; }
+.setting-action-card { border-radius: 12px; background-color: @surface-container-high; }
+.reader-panel { padding: 16px; }
+.toc-panel { padding: 16px; }
