@@ -76,9 +76,9 @@
         <text v-else class="empty-text">此目录为空</text>
       </div>
       <div v-else :class="localBrowserClass">
-        <scroller :class="localShelfClass" :style="{flexDirection: 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
-          <div :class="entryCardClass(entry)" v-for="entry in entries" :key="entry.path" @click="openLocalEntry(entry)">
-            <div :class="entry.isDirectory ? 'local-card-folder' : 'local-card-cover'">
+        <scroller :class="localShelfClass" :style="localShelfStyle" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
+          <div :class="entryCardClass(entry)" :style="localFileCardStyle" v-for="entry in entries" :key="entry.path" @click="openLocalEntry(entry)">
+            <div :class="entry.isDirectory ? (isPortrait ? 'local-card-folder local-card-folder-portrait' : 'local-card-folder') : (isPortrait ? 'local-card-cover local-card-cover-portrait' : 'local-card-cover')" :style="localCardCoverStyle">
               <image class="local-card-icon" :src="iconFor(entry)" />
             </div>
             <text class="local-card-name">{{ entry.name }}</text>
@@ -214,7 +214,7 @@
             <text class="side-footnote">完整文件操作请在浏览器文件管理器中进行</text>
           </scroller>
         </div>
-        <div class="share-info-card">
+        <div :class="isPortrait ? 'share-info-card share-info-card-portrait' : 'share-info-card'">
           <scroller class="card-scroll" scroll-y="true" show-scrollbar="false">
             <text class="section-heading">连接信息</text>
             <text class="share-info-label">访问验证码</text>
@@ -261,7 +261,7 @@
             <text class="setting-path-value">/userdisk/Favorite/HyperFile</text>
           </scroller>
         </div>
-        <div class="settings-card settings-card-actions">
+        <div :class="isPortrait ? 'settings-card settings-card-actions settings-card-actions-portrait' : 'settings-card settings-card-actions'">
           <scroller class="card-scroll" scroll-y="true" show-scrollbar="false">
             <text class="section-heading">设备维护</text>
             <div class="setting-action-card" @click="EnableADB">
@@ -276,7 +276,7 @@
             </div>
           </scroller>
         </div>
-        <div class="settings-card settings-card-about">
+        <div :class="isPortrait ? 'settings-card settings-card-about settings-card-about-portrait' : 'settings-card settings-card-about'">
           <div class="about-entry" @click="switchPage('about')">
             <image class="about-entry-icon" src="/assets/icons/info.png" />
             <div class="about-entry-text">
@@ -290,8 +290,8 @@
     </div>
 
     <div class="page-body apps-body" v-else-if="page === 'apps'">
-      <scroller :class="isPortrait ? 'apps-shelf apps-shelf-portrait' : 'apps-shelf'" :style="{flexDirection: isPortrait ? 'row' : 'row', flexWrap: isPortrait ? 'wrap' : 'nowrap'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
-        <div class="app-card" v-for="app in appEntries" :key="app.action" @click="openApp(app)">
+      <scroller :class="isPortrait ? 'apps-shelf apps-shelf-portrait' : 'apps-shelf'" :style="appsShelfStyle" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
+        <div :class="isPortrait ? 'app-card app-card-portrait' : 'app-card'" :style="appCardStyle" v-for="app in appEntries" :key="app.action" @click="openApp(app)">
           <div class="app-card-icon-box">
             <image class="app-card-icon" :src="app.icon" />
           </div>
@@ -312,8 +312,8 @@
       </div>
       <div v-else :class="localBrowserClass">
         <scroller :class="localShelfClass" :style="{flexDirection: 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
-          <div :class="managedAppCardClass(app)" v-for="app in appManagerEntries" :key="managedEntryKey(app)" @click="selectManagedEntry(app)">
-            <div class="local-card-cover">
+          <div :class="managedAppCardClass(app)" :style="localFileCardStyle" v-for="app in appManagerEntries" :key="managedEntryKey(app)" @click="selectManagedEntry(app)">
+            <div :class="isPortrait ? 'local-card-cover local-card-cover-portrait' : 'local-card-cover'" :style="localCardCoverStyle">
               <image class="local-card-icon" :src="managedEntryIcon(app)" />
             </div>
             <div class="local-card-name-viewport">
@@ -374,7 +374,7 @@
       <div v-else-if="componentReleases.length === 0" class="local-status"><text class="empty-text">暂无可用组件版本</text></div>
       <div v-else :class="localBrowserClass">
         <scroller :class="localShelfClass" :style="{flexDirection: 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
-          <div :class="componentSelected && componentSelected.id === release.id ? 'local-file-card local-file-card-selected' : 'local-file-card'" v-for="release in componentReleases" :key="release.id" @click="selectComponentRelease(release)">
+          <div :class="componentSelected && componentSelected.id === release.id ? (isPortrait ? 'local-file-card local-file-card-portrait local-file-card-selected' : 'local-file-card local-file-card-selected') : (isPortrait ? 'local-file-card local-file-card-portrait' : 'local-file-card')" :style="localFileCardStyle" v-for="release in componentReleases" :key="release.id" @click="selectComponentRelease(release)">
             <div class="local-card-cover"><image class="local-card-icon" src="/assets/icons/package.png" /></div>
             <div class="local-card-name-viewport"><text class="local-card-name">Video Player</text></div>
             <text class="local-card-meta">{{ release.tag_name }}</text>
@@ -415,7 +415,7 @@
       <div v-else-if="appStoreEntries.length === 0" class="local-status"><text class="empty-text">{{ appStoreStatus || '当前频道暂无可用应用' }}</text></div>
       <div v-else :class="localBrowserClass">
         <scroller :class="localShelfClass" :style="{flexDirection: 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
-          <div :class="appStoreSelected && appStoreSelected.key === app.key ? 'local-file-card local-file-card-selected' : 'local-file-card'" v-for="app in appStoreEntries" :key="app.key" @click="selectStoreApp(app)">
+          <div :class="appStoreSelected && appStoreSelected.key === app.key ? (isPortrait ? 'local-file-card local-file-card-portrait local-file-card-selected' : 'local-file-card local-file-card-selected') : (isPortrait ? 'local-file-card local-file-card-portrait' : 'local-file-card')" :style="localFileCardStyle" v-for="app in appStoreEntries" :key="app.key" @click="selectStoreApp(app)">
             <div class="local-card-cover"><image class="local-card-icon" src="/assets/icons/package.png" /></div>
             <div class="local-card-name-viewport"><text class="local-card-name">{{ app.name }}</text></div>
             <text class="local-card-meta">{{ app.version }} · {{ app.sourceType === 'release' ? 'Nightly' : 'Release' }}</text>
@@ -902,6 +902,29 @@ export default {
     localShelfClass() {
       return this.isPortrait ? 'local-shelf local-shelf-portrait' : 'local-shelf'
     },
+    localShelfStyle() {
+      return this.isPortrait
+        ? { flexDirection: 'row', flexWrap: 'wrap', alignContent: 'flex-start' }
+        : { flexDirection: 'row' }
+    },
+    localFileCardStyle() {
+      return this.isPortrait
+        ? { width: '48%', height: '144px', marginRight: '2%', marginBottom: '12px', padding: '12px', flexShrink: 0 }
+        : {}
+    },
+    localCardCoverStyle() {
+      return this.isPortrait ? { height: '56px', borderRadius: '12px' } : {}
+    },
+    appsShelfStyle() {
+      return this.isPortrait
+        ? { flexDirection: 'row', flexWrap: 'wrap', alignContent: 'flex-start' }
+        : { flexDirection: 'row' }
+    },
+    appCardStyle() {
+      return this.isPortrait
+        ? { width: '30%', height: '132px', marginRight: '3.3%', marginBottom: '12px', padding: '12px', flexShrink: 0 }
+        : {}
+    },
     fileDetailPanelClass() {
       return this.isPortrait ? 'file-detail-panel file-detail-panel-portrait' : 'file-detail-panel'
     },
@@ -1125,9 +1148,10 @@ export default {
       this.fileDetailTab = 'open'
     },
     entryCardClass(entry) {
-      return this.selectedEntry && this.selectedEntry.path === entry.path
-        ? 'local-file-card local-file-card-selected'
-        : 'local-file-card'
+      const selected = this.selectedEntry && this.selectedEntry.path === entry.path
+      return this.isPortrait
+        ? (selected ? 'local-file-card local-file-card-portrait local-file-card-selected' : 'local-file-card local-file-card-portrait')
+        : (selected ? 'local-file-card local-file-card-selected' : 'local-file-card')
     },
     OpenSelectedEntry() {
       const entry = this.selectedEntry
@@ -1189,9 +1213,10 @@ export default {
       return app.appid
     },
     managedAppCardClass(app) {
-      return this.selectedManagedApp && this.managedEntryKey(this.selectedManagedApp) === this.managedEntryKey(app)
-        ? 'local-file-card local-file-card-selected'
-        : 'local-file-card'
+      const selected = this.selectedManagedApp && this.managedEntryKey(this.selectedManagedApp) === this.managedEntryKey(app)
+      return this.isPortrait
+        ? (selected ? 'local-file-card local-file-card-portrait local-file-card-selected' : 'local-file-card local-file-card-portrait')
+        : (selected ? 'local-file-card local-file-card-selected' : 'local-file-card')
     },
     managedEntryIcon(app) {
       return '/assets/icons/package.png'
@@ -2439,10 +2464,11 @@ export default {
 .welcome-next-icon { width:50px; height:50px; object-fit:contain; }
 
 .local-browser-portrait { flex-direction:column; }
-.local-shelf-portrait { width:100%; height:0; flex:1; padding:0 10px; flex-direction:row; flex-wrap:wrap; align-content:flex-start; }
-.local-shelf-portrait .local-file-card { width:46%; height:132px; margin-right:2%; margin-bottom:10px; padding:10px; border-radius:16px; }
-.local-shelf-portrait .local-card-cover,.local-shelf-portrait .local-card-folder { height:54px; border-radius:12px; }
-.local-shelf-portrait .local-card-name-viewport { margin-top:6px; }
+.local-shelf-portrait { width:100%; height:0; flex:1; padding:0 12px; flex-direction:row; flex-wrap:wrap; align-content:flex-start; }
+.local-file-card-portrait { width:48%; height:144px; margin-right:2%; margin-bottom:12px; padding:12px; border-radius:16px; }
+.local-card-cover-portrait { height:56px; border-radius:12px; }
+.local-card-folder-portrait { height:56px; border-radius:12px; }
+.local-card-name-viewport-portrait { margin-top:6px; }
 .file-detail-panel-portrait { width:100%; height:260px; flex-shrink:0; margin-left:0; margin-top:8px; }
 .about-body-portrait { flex-direction:column; }
 .about-left-portrait { width:100%; height:152px; flex-shrink:0; padding-left:8px; }
@@ -2452,9 +2478,12 @@ export default {
 .settings-shelf-portrait { flex-direction:column; padding:8px 12px 20px; }
 .share-feature-card-portrait { width:100%; margin-right:0; margin-bottom:12px; flex-shrink:0; }
 .share-directory-card-portrait { width:100%; margin-right:0; margin-bottom:12px; flex-shrink:0; }
+.share-info-card-portrait { width:100%; height:150px; margin-right:0; margin-bottom:12px; flex-shrink:0; }
 .settings-card-portrait { width:100%; margin-right:0; margin-bottom:12px; flex-shrink:0; }
+.settings-card-actions-portrait { width:100%; height:190px; }
+.settings-card-about-portrait { width:100%; height:88px; }
 .apps-shelf-portrait { flex-direction:row; flex-wrap:wrap; align-content:flex-start; padding:10px 12px; }
-.apps-shelf-portrait .app-card { width:30%; margin-right:3%; margin-bottom:12px; }
+.app-card-portrait { width:30%; height:132px; margin-right:3.3%; margin-bottom:12px; padding:12px; }
 
 .app-store-body { flex-direction:column; }
 .app-store-toolbar { min-height:52px; padding:6px 16px; flex-direction:row; align-items:center; justify-content:space-between; background-color:@surface-container-low; }
