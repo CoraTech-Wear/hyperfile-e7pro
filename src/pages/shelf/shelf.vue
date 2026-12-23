@@ -24,7 +24,7 @@
           <div :class="isPortrait ? 'local-card-cover local-card-cover-portrait' : 'local-card-cover'">
             <image class="local-card-icon" src="/assets/icons/text.png" />
           </div>
-          <div class="local-card-name-viewport">
+          <div :class="isPortrait ? 'local-card-name-viewport local-card-name-viewport-portrait' : 'local-card-name-viewport'">
             <text :class="book.name && book.name.length > 12 ? 'local-card-name local-card-name-marquee' : 'local-card-name'">{{ book.name }}</text>
           </div>
           <text class="local-card-meta">{{ book.format || 'TXT' }} · {{ book.pageCount }} 页 · 已读 {{ percentOf(book) }}%</text>
