@@ -11,9 +11,10 @@
 }
 .app-title { color: @on-surface; font-size: 19px; font-weight: 600; }
 .component-title { color: @on-surface; font-size: 19px; font-weight: 600; }
-.icon-btn,.icon-btn-accent { width: 42px; height: 42px; border-radius: 14px; align-items: center; justify-content: center; background-color: @surface-container-high; }
-.icon-btn-accent { background-color: @primary-container; }
-.material-icon,.component-settings-icon { width: 22px; height: 22px; object-fit: contain; }
+.icon-btn { width: 42px; height: 42px; border-radius: 14px; align-items: center; justify-content: center; background-color: @surface-container-high; }
+.icon-btn-accent { width: 42px; height: 42px; border-radius: 14px; align-items: center; justify-content: center; background-color: @primary-container; }
+.material-icon { width: 22px; height: 22px; object-fit: contain; }
+.component-settings-icon { width: 22px; height: 22px; object-fit: contain; }
 
 .miuix-card { border-radius: 16px; background-color: @surface-container; }
 .component-settings-card { border-radius: 16px; background-color: @surface-container; }
@@ -86,3 +87,48 @@
 .setting-action-card { border-radius: 12px; background-color: @surface-container-high; }
 .reader-panel { padding: 16px; }
 .toc-panel { padding: 16px; }
+
+/* Portrait grid cells: explicit classes avoid unsupported descendant selectors. */
+.local-file-card-portrait {
+  width: 48%;
+  height: 144px;
+  margin-right: 2%;
+  margin-bottom: 12px;
+  padding: 12px;
+  flex-shrink: 0;
+  border-radius: 16px;
+}
+.local-card-cover-portrait {
+  height: 56px;
+  border-radius: 12px;
+}
+.local-card-folder-portrait {
+  height: 56px;
+  border-radius: 12px;
+}
+.local-card-name-viewport-portrait {
+  margin-top: 6px;
+}
+.app-card-portrait {
+  width: 30%;
+  height: 132px;
+  margin-right: 3.3%;
+  margin-bottom: 12px;
+  padding: 12px;
+  flex-shrink: 0;
+}
+.share-info-card-portrait {
+  width: 100%;
+  height: 150px;
+  margin-right: 0;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+.settings-card-actions-portrait {
+  width: 100%;
+  height: 190px;
+}
+.settings-card-about-portrait {
+  width: 100%;
+  height: 88px;
+}
