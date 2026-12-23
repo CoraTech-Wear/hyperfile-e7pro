@@ -2476,8 +2476,8 @@ export default {
 
 .share-shelf-portrait { flex-direction:column; padding:8px 12px 20px; }
 .settings-shelf-portrait { flex-direction:column; padding:8px 12px 20px; }
-.share-feature-card-portrait { width:100%; margin-right:0; margin-bottom:12px; flex-shrink:0; }
-.share-directory-card-portrait { width:100%; margin-right:0; margin-bottom:12px; flex-shrink:0; }
+ .share-feature-card-portrait { width:100%; height:248px; margin-right:0; margin-bottom:12px; flex-shrink:0; }
+ .share-directory-card-portrait { width:100%; height:220px; margin-right:0; margin-bottom:12px; flex-shrink:0; }
 .share-info-card-portrait { width:100%; height:150px; margin-right:0; margin-bottom:12px; flex-shrink:0; }
 .settings-card-portrait { width:100%; margin-right:0; margin-bottom:12px; flex-shrink:0; }
 .settings-card-actions-portrait { width:100%; height:190px; }
