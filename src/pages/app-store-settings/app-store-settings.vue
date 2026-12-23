@@ -14,15 +14,14 @@
       </div>
       <div class="setting-divider"></div>
       <text class="section-heading">下载源</text>
-      <div class="component-settings-value" @click="editProxy"><text>{{ proxyPrefixes || 'GitHub 直连' }}</text></div>
-      <div class="file-operation-button" @click="editProxy"><text class="file-operation-label">修改下载源</text></div>
+      <input class="component-settings-value" v-model="proxyPrefixes" placeholder="https://gh-proxy.com/ https://ghproxy.net/" />
+      <div class="file-operation-button" @click="save(true)"><text class="file-operation-label">保存下载源</text></div>
       <text v-if="status" class="setting-description">{{ status }}</text>
     </div>
   </div>
 </template>
 <script>
 import { fs } from '../../utils/FileSystem/FileSystem.js'
-import { beginTextEdit } from '../../utils/FalconTextInput.js'
 const DIR = '/userdisk/HyperApps_Root/config'
 const FILE = DIR + '/apps-gallery.json'
 const OLD_APP = '/userdisk/HyperFile_Data/apps/settings.json'
@@ -53,17 +52,6 @@ export default {
     async setChannel(value) {
       this.channel = value === 'dev' ? 'dev' : 'release'
       await this.save(true)
-    },
-    async editProxy() {
-      try {
-        await beginTextEdit({ text: this.proxyPrefixes, placeholder: 'https://gh-proxy.com/ https://ghproxy.net/', maxlength: 1024, autofocus: true, multiLinesEditVisible: false, enterButtonText: '完成' }, (value, error) => {
-          if (error) this.status = '输入下载源失败：' + error.message
-          else if (typeof value === 'string') {
-            this.proxyPrefixes = value.trim().replace(/\s+/g, ' ')
-            this.save(true)
-          }
-        })
-      } catch (e) { this.status = '无法打开输入法：' + (e && e.message ? e.message : e) }
     },
     async save(showStatus) {
       try {
