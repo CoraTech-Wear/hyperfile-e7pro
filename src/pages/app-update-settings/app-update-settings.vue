@@ -6,7 +6,7 @@
       <div class="top-spacer"></div>
       <div class="icon-btn" @click="openNotifications"><image class="material-icon" src="/assets/icons/history.png" /></div>
     </div>
-    <div class="component-settings-card">
+    <div class="miuix-card component-settings-card">
       <text class="section-heading">更新频道</text>
       <div class="about-channel-switch">
         <div :class="channel === 'stable' ? 'about-channel-option about-channel-option-active' : 'about-channel-option'" @click="setChannel('stable')"><text :class="channel === 'stable' ? 'about-channel-option-label-active' : 'about-channel-option-label'">稳定版</text></div>
@@ -46,7 +46,7 @@ export default {
 </script>
 <style lang="less">
 @import '../../styles/material.less';
-.component-settings-card { margin:18px; padding:18px; border-radius:14px; background-color:@surface-container; }
+ .component-settings-card { width:auto; margin:12px; padding:16px; border-radius:16px; background-color:@surface-container; }
 .about-channel-switch { margin-top:6px; flex-direction:row; }
 .about-channel-option { min-width:62px; height:30px; margin-right:6px; padding:0 10px; align-items:center; justify-content:center; border-radius:15px; background-color:@surface-container; }
 .about-channel-option-active { background-color:@primary-container; }
