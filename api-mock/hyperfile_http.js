@@ -16,6 +16,7 @@ export default {
   async devices() {
     return running ? [] : [];
   },
+  async devices() { return running ? [] : []; },
   async status() {
     return {
       running,
