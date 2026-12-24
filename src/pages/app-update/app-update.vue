@@ -7,7 +7,7 @@
       <div class="icon-btn" @click="openNotifications"><image class="material-icon" src="/assets/icons/history.png" /></div>
       <div class="icon-btn" @click="openSettings"><image class="material-icon" src="/assets/icons/settings.png" /></div>
     </div>
-    <scroller class="update-info-scroll" scroll-y="true" show-scrollbar="false">
+    <scroller class="update-info-scroll" scroll-direction="vertical" show-scrollbar="false">
       <div class="miuix-card app-update-card">
         <text class="section-heading">{{ manifest ? (manifest.name || 'HyperApps') + ' · ' + (manifest.version || '未知版本') : 'HyperApps' }}</text>
         <text class="app-update-state">{{ status === 'installing' ? '正在安装…' : (status === 'checking' ? '正在检查…' : (status === 'available' ? '发现更新' : (status === 'current' ? '已是最新版本' : (status === 'error' ? '检查失败' : '未检查')))) }}</text>
