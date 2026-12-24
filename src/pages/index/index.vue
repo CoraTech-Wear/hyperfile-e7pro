@@ -998,13 +998,13 @@ export default {
       const task = withTimeout((async () => {
         // HyperApps shared runtime directories; mkdir is recursive and safe on every launch.
         await fs.mkdir('/userdisk/HyperApps_Root/bin')
-        await fs.mkdir('/userdisk/HyperApps_Root/config')
+        await fs.mkdir('/userdisk/HyperApps_Root/config/org.coratech.hyperfile')
         await fs.mkdir('/userdisk/HyperApps_Root/storage')
         await fs.mkdir('/userdisk/HyperApps_Root/temp')
         if (!this.firstLaunchResolved) {
           let completed = false
           try {
-            const welcomeState = JSON.parse(String(await fs.readFile('/userdisk/HyperApps_Root/config/first-launch.json') || '{}'))
+            const welcomeState = JSON.parse(String(await fs.readFile('/userdisk/HyperApps_Root/config/org.coratech.hyperfile/first-launch.json') || '{}'))
             completed = welcomeState && welcomeState.completed === true
           } catch (e) {}
           this.page = completed ? 'local' : 'welcome'
@@ -1282,7 +1282,7 @@ export default {
       return '--cacert ' + this.shellQuote(caPath)
     },
     async loadAppGallerySettings() {
-      const path = '/userdisk/HyperApps_Root/config/apps-gallery.json'
+      const path = '/userdisk/HyperApps_Root/config/org.coratech.hyperfile/apps-gallery.json'
       let settings = {}
       try { settings = JSON.parse(String(await fs.readFile(path) || '{}')) || {} } catch (e) {}
       if (!settings.channel && !Array.isArray(settings.proxies)) {
@@ -1302,7 +1302,7 @@ export default {
       await this.saveAppGallerySettings(false)
     },
     async saveAppGallerySettings() {
-      const dir = '/userdisk/HyperApps_Root/config'
+      const dir = '/userdisk/HyperApps_Root/config/org.coratech.hyperfile'
       await fs.mkdir(dir)
       const proxies = String(this.appStoreProxyPrefix || '').trim().split(/\s+/).filter(Boolean)
       await fs.writeFile(dir + '/apps-gallery.json', JSON.stringify({ channel: this.appStoreChannel, proxies }))
@@ -1746,12 +1746,12 @@ export default {
     },
     async loadComponentSettings() {
       try {
-        const raw = await fs.readFile('/userdisk/HyperFile_Data/components/settings.json')
+        const raw = await fs.readFile('/userdisk/HyperApps_Root/config/org.coratech.hyperfile/components.json')
         const settings = JSON.parse(String(raw || '{}'))
         this.componentProxyPrefix = String(settings.proxyPrefix || '')
       } catch (e) { this.componentProxyPrefix = '' }
       try {
-        const raw = await fs.readFile('/userdisk/HyperFile_Data/update-settings.json')
+        const raw = await fs.readFile('/userdisk/HyperApps_Root/config/org.coratech.hyperfile/update-settings.json')
         const settings = JSON.parse(String(raw || '{}'))
         this.updateChannel = settings.channel === 'dev' ? 'dev' : 'stable'
       } catch (e) { this.updateChannel = 'stable' }
@@ -1764,7 +1764,7 @@ export default {
       this.appUpdateManifest = null
       this.appUpdateStatus = ''
       try {
-        const dir = '/userdisk/HyperFile_Data'
+        const dir = '/userdisk/HyperApps_Root/config/org.coratech.hyperfile'
         await fs.mkdir(dir)
         await fs.writeFile(dir + '/update-settings.json', JSON.stringify({ channel: next }))
         this.showToast('已切换到' + (next === 'dev' ? '开发版' : '稳定版') + '通道')
@@ -1999,7 +1999,7 @@ export default {
       if (!entry || entry.isDirectory || !entry.path) return
       try {
         const ext = String(entry.extension || 'jpg').toLowerCase()
-        const configDir = '/userdisk/HyperApps_Root/config'
+        const configDir = '/userdisk/HyperApps_Root/config/org.coratech.hyperfile'
         await fs.mkdir(configDir)
         const destination = configDir + '/desktop-wallpaper.' + ext
         if (await fs.exists(destination)) await fs.rm(destination)
