@@ -41,7 +41,7 @@
         </div>
       </div>
 
-      <scroller class="p-grid-scroll" scroll-y="true" show-scrollbar="false">
+      <scroller class="p-grid-scroll" scroll-direction="vertical" show-scrollbar="false">
         <div class="p-grid" v-if="appGridRows.length > 0">
           <div class="p-grid-row" v-for="(row, rowIndex) in appGridRows" :key="rowIndex">
             <div class="p-app" v-for="app in row" :key="app.appid" @click="launchApp(app)">
@@ -104,7 +104,7 @@
 
       <div class="launcher-layer" v-else>
         <text class="launcher-title desktop-text">应用</text>
-        <scroller class="launcher-scroll" scroll-y="true" show-scrollbar="false">
+        <scroller class="launcher-scroll" scroll-direction="vertical" show-scrollbar="false">
           <div class="launcher-rows" v-if="appRows.length > 0">
             <div class="launcher-row" v-for="(row, rowIndex) in appRows" :key="rowIndex">
               <div class="launcher-card" v-for="app in row" :key="app.appid" @click="launchApp(app)">
