@@ -898,6 +898,20 @@ static JSValue js_stop(JSContext *ctx, JSValueConst this_val,
     return promise_errno(ctx, "control STOP failed", error);
 }
 
+static JSValue js_devices(JSContext *ctx, JSValueConst this_val,
+                          int argc, JSValueConst *argv)
+{
+    char response[4096];
+    (void)this_val; (void)argc; (void)argv;
+    if (control_request("PEERS", response, sizeof(response)) == 0) {
+        JSValue value = JS_ParseJSON(ctx, response, strlen(response), "<httpd-peers>");
+        return promise_result(ctx, value, 0);
+    }
+    if (control_unavailable_error(errno))
+        return promise_json(ctx, "[]");
+    return promise_errno(ctx, "control PEERS failed", errno);
+}
+
 static JSValue js_update_token(JSContext *ctx, JSValueConst this_val,
                                int argc, JSValueConst *argv)
 {
@@ -943,6 +957,7 @@ static int module_init(JSContext *ctx, JSModuleDef *module)
     JS_SetPropertyStr(ctx, api, "start", JS_NewCFunction(ctx, js_start, "start", 2));
     JS_SetPropertyStr(ctx, api, "stop", JS_NewCFunction(ctx, js_stop, "stop", 0));
     JS_SetPropertyStr(ctx, api, "status", JS_NewCFunction(ctx, js_status, "status", 0));
+    JS_SetPropertyStr(ctx, api, "devices", JS_NewCFunction(ctx, js_devices, "devices", 0));
     JS_SetModuleExport(ctx, module, "default", api);
     return 0;
 }
