@@ -5,7 +5,7 @@
         <image class="material-icon" src="/assets/icons/arrow_back.png" />
       </div>
     </div></div>
-    <div class="video-layout-left"><scroller class="video-layout-left-scroll" scroll-y="true" show-scrollbar="false"><div class="video-layout-left-content"><div class="video-layout-left-items">
+    <div class="video-layout-left"><scroller class="video-layout-left-scroll" scroll-direction="vertical" show-scrollbar="false"><div class="video-layout-left-content"><div class="video-layout-left-items">
       <div class="rail-button rail-button-accent" @click="togglePlayback">
         <text class="video-rail-label">{{ playing ? '暂停' : '播放' }}</text>
       </div>
@@ -18,7 +18,7 @@
       <text v-else-if="error" class="video-message">{{ error }}</text>
     </div>
     </div>
-    <div class="video-layout-right"><scroller class="video-layout-right-scroll" scroll-y="true" show-scrollbar="false"><div class="video-layout-right-content">
+    <div class="video-layout-right"><scroller class="video-layout-right-scroll" scroll-direction="vertical" show-scrollbar="false"><div class="video-layout-right-content">
       <div class="rail-button" @click="seekBy(-10000)">
         <text class="video-rail-label">-10s</text>
       </div>
@@ -38,7 +38,7 @@
               <image class="material-icon" src="/assets/icons/close.png" />
             </div>
           </div>
-          <scroller class="video-settings-scroll" scroll-y="true" show-scrollbar="false">
+          <scroller class="video-settings-scroll" scroll-direction="vertical" show-scrollbar="false">
           <text class="reader-setting-label">画面比例</text>
           <div class="segment video-aspect-options">
             <div :class="aspectMode === 'stretch' ? 'segment-item-active' : 'segment-item'" @click="changeAspectMode('stretch')">
