@@ -33,7 +33,7 @@
           v-if="binary"
           class="reader-scroll-area source-scroll"
           :style="sourceScrollStyle"
-          scroll-y="true"
+          scroll-direction="vertical"
           show-scrollbar="false"
         >
           <div class="hex-line" v-for="(line, index) in hexLines" :key="index">
@@ -44,7 +44,7 @@
           v-else-if="mode === 'tree' && structuredTree"
           class="reader-scroll-area tree-scroll"
           :style="sourceScrollStyle"
-          scroll-y="true"
+          scroll-direction="vertical"
           show-scrollbar="false"
         >
           <div
@@ -64,7 +64,7 @@
           v-else
           class="reader-scroll-area source-scroll"
           :style="sourceScrollStyle"
-          scroll-y="true"
+          scroll-direction="vertical"
           show-scrollbar="false"
         >
           <div class="source-line" v-for="(line, index) in sourceRows" :key="index">
