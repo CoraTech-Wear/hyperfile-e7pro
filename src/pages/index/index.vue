@@ -795,6 +795,7 @@ export default {
       received: 0,
       files: [],
       devices: [],
+      deviceRefreshScheduled: false,
       appEntries: [
         { name: '桌面', icon: '/assets/icons/apps.png', action: 'desktop' },
         { name: 'Wi-Fi 共享', icon: '/assets/icons/wifi.png', action: 'share' },
@@ -2371,6 +2372,15 @@ export default {
       } catch (e) {
         this.devices = []
       }
+      this.ScheduleDeviceRefresh()
+    },
+    ScheduleDeviceRefresh() {
+      if (this.deviceRefreshScheduled || !this.running || this.page !== 'share') return
+      this.deviceRefreshScheduled = true
+      this.$page.setTimeout(() => {
+        this.deviceRefreshScheduled = false
+        if (this.page === 'share' && this.running) this.RefreshDevices()
+      }, 3000)
     },
     async RefreshStatus() {
       try {
