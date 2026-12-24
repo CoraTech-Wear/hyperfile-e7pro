@@ -120,8 +120,17 @@ static void remember_peer(const hf_beacon_t *packet,
     slot->instance_id = id;
     slot->http_port = port;
     snprintf(slot->ip, sizeof(slot->ip), "%s", ip);
-    memcpy(slot->name, packet->name, sizeof(packet->name));
-    slot->name[sizeof(slot->name) - 1] = '\0';
+    {
+        size_t j = 0;
+        for (size_t k = 0; k < sizeof(packet->name) && packet->name[k] && j + 1 < sizeof(slot->name); ++k) {
+            unsigned char ch = (unsigned char)packet->name[k];
+            if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') ||
+                (ch >= '0' && ch <= '9') || ch == '-' || ch == '_' || ch == ' ')
+                slot->name[j++] = (char)ch;
+        }
+        if (!j) snprintf(slot->name, sizeof(slot->name), "HyperFile");
+        else slot->name[j] = '\0';
+    }
     slot->seen = now;
     pthread_mutex_unlock(&g_lock);
 }
