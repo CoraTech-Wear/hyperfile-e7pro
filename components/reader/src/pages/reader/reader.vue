@@ -13,7 +13,7 @@
         <image class="material-icon" src="/assets/icons/arrow_back.png" />
       </div>
     </div></div>
-    <div class="reader-layout-left"><scroller class="reader-layout-left-scroll" scroll-y="true" show-scrollbar="false"><div class="reader-layout-left-content"><div class="reader-layout-left-items">
+    <div class="reader-layout-left"><scroller class="reader-layout-left-scroll" scroll-direction="vertical" show-scrollbar="false"><div class="reader-layout-left-content"><div class="reader-layout-left-items">
       <div class="rail-button rail-button-accent" v-if="mode === 'paged' && chapters.length > 0" @click="toggleToc">
         <image class="material-icon" src="/assets/icons/description.png" />
       </div>
@@ -21,11 +21,11 @@
     </div></div></scroller></div>
     <div class="reader-layout-center">
       <text v-if="mode === 'paged'" class="reader-page-text" :style="textStyle">{{ pageText }}</text>
-      <scroller v-else class="reader-scroll-area" scroll-y="true" show-scrollbar="false">
+      <scroller v-else class="reader-scroll-area" scroll-direction="vertical" show-scrollbar="false">
         <text class="reader-scroll-text" :style="textStyle">{{ rawText }}</text>
       </scroller>
     </div>
-    <div class="reader-layout-right"><scroller class="reader-layout-right-scroll" scroll-y="true" show-scrollbar="false"><div class="reader-layout-right-content">
+    <div class="reader-layout-right"><scroller class="reader-layout-right-scroll" scroll-direction="vertical" show-scrollbar="false"><div class="reader-layout-right-content">
       <div class="rail-button" v-if="mode === 'paged'" @click="previousPage">
         <image class="material-icon" src="/assets/icons/chevron_left.png" />
       </div>
