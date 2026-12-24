@@ -13,7 +13,7 @@
         <image class="material-icon" src="/assets/icons/arrow_back.png" />
       </div>
     </div></div>
-    <div class="reader-layout-left" :style="isPortrait ? {width:'100%',height:'56px',flexShrink:0,paddingTop:'0px'} : {}"><scroller class="reader-layout-left-scroll" :style="isPortrait ? {width:'100%',height:'56px',flex:1} : {}" scroll-y="true" show-scrollbar="false"><div class="reader-layout-left-content" :style="isPortrait ? {width:'100%',minHeight:'56px',flexDirection:'row',alignItems:'center',justifyContent:'flex-start',paddingLeft:'56px'} : {}"><div class="reader-layout-left-items" :style="isPortrait ? {width:'100%',flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingRight:'12px'} : {}">
+    <div class="reader-layout-left" :style="isPortrait ? {width:'100%',height:'56px',flexShrink:0,paddingTop:'0px'} : {}"><scroller class="reader-layout-left-scroll" :style="isPortrait ? {width:'100%',height:'56px',flex:1} : {}" :scroll-direction="isPortrait ? 'horizontal' : 'vertical'" show-scrollbar="false"><div class="reader-layout-left-content" :style="isPortrait ? {width:'100%',minHeight:'56px',flexDirection:'row',alignItems:'center',justifyContent:'flex-start',paddingLeft:'56px'} : {}"><div class="reader-layout-left-items" :style="isPortrait ? {width:'100%',flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingRight:'12px'} : {}">
       <text v-if="isPortrait" class="reader-title-portrait">{{ readerTitle }}</text>
       <div :class="isPortrait ? 'rail-button rail-button-accent reader-control-portrait' : 'rail-button rail-button-accent'" v-if="mode === 'paged' && chapters.length > 0" @click="toggleToc">
         <image class="material-icon" src="/assets/icons/description.png" />
@@ -22,11 +22,11 @@
     </div></div></scroller></div>
     <div class="reader-layout-center" :class="isPortrait ? 'reader-layout-center-portrait' : ''" :style="isPortrait ? {width:'100%',height:'0px',flex:1,minHeight:0,alignItems:'center'} : {}" @touchstart="onReaderTouchStart" @touchend="onReaderTouchEnd">
       <text v-if="mode === 'paged'" class="reader-page-text" :style="textStyle">{{ pageText }}</text>
-      <scroller v-else class="reader-scroll-area" :style="readerAreaStyle" scroll-y="true" show-scrollbar="false">
+      <scroller v-else class="reader-scroll-area" :style="readerAreaStyle" scroll-direction="vertical" show-scrollbar="false">
         <text class="reader-scroll-text" :style="textStyle">{{ rawText }}</text>
       </scroller>
     </div>
-    <div class="reader-layout-right" :style="isPortrait ? {width:'100%',height:'64px',flexShrink:0,flexDirection:'row'} : {}"><scroller class="reader-layout-right-scroll" :style="isPortrait ? {width:'100%',height:'64px',flex:1} : {}" scroll-y="true" show-scrollbar="false"><div class="reader-layout-right-content" :style="isPortrait ? {width:'100%',minHeight:'64px',flexDirection:'row',alignItems:'center',justifyContent:'space-around'} : {}">
+    <div class="reader-layout-right" :style="isPortrait ? {width:'100%',height:'64px',flexShrink:0,flexDirection:'row'} : {}"><scroller class="reader-layout-right-scroll" :style="isPortrait ? {width:'100%',height:'64px',flex:1} : {}" :scroll-direction="isPortrait ? 'horizontal' : 'vertical'" show-scrollbar="false"><div class="reader-layout-right-content" :style="isPortrait ? {width:'100%',minHeight:'64px',flexDirection:'row',alignItems:'center',justifyContent:'space-around'} : {}">
       <div :class="isPortrait ? 'rail-button reader-control-portrait' : 'rail-button'" v-if="mode === 'paged'" @click="previousPage">
         <image class="material-icon" src="/assets/icons/chevron_left.png" />
       </div>
