@@ -19,7 +19,7 @@
       <text class="empty-text">{{ loading ? '正在读取书架…' : '书架空空的，在文件操作里把 TXT、EPUB 或 UMD 加入书架吧' }}</text>
     </div>
     <div v-else class="shelf-content" :style="shelfContentStyle">
-      <scroller class="shelf-book-list" :style="bookListStyle" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
+      <scroller class="shelf-book-list" :style="bookListStyle" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
         <div :class="bookCardClass(book)" :style="bookCardStyle" v-for="book in books" :key="book.id" @click="selectBook(book)">
           <div :class="isPortrait ? 'local-card-cover local-card-cover-portrait' : 'local-card-cover'">
             <image class="local-card-icon" src="/assets/icons/text.png" />
@@ -32,7 +32,7 @@
       </scroller>
 
       <div v-if="selectedBook" class="shelf-detail-panel" :style="detailPanelStyle">
-        <scroller class="shelf-detail-scroll" scroll-y="true" show-scrollbar="false">
+        <scroller class="shelf-detail-scroll" scroll-direction="vertical" show-scrollbar="false">
           <text class="shelf-detail-title">{{ selectedBook.name }}</text>
           <text class="shelf-detail-meta">{{ selectedBook.format || 'TXT' }} · {{ selectedBook.pageCount }} 页</text>
           <text class="shelf-detail-meta">阅读进度 {{ percentOf(selectedBook) }}%</text>
