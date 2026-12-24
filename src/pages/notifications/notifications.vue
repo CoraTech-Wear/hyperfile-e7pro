@@ -6,7 +6,7 @@
       <div class="top-spacer"></div>
       <div class="icon-btn" @click="clearCompleted"><image class="material-icon" src="/assets/icons/close.png" /></div>
     </div>
-    <scroller class="notification-list" scroll-y="true" show-scrollbar="false">
+    <scroller class="notification-list" scroll-direction="vertical" show-scrollbar="false">
       <text v-if="items.length === 0" class="empty-text">暂无通知</text>
       <div class="notification-card" v-for="item in items" :key="item.id">
         <div class="notification-heading">
