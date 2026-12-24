@@ -55,11 +55,30 @@ export default {
     },
     async save(showStatus) {
       try {
-        await fs.mkdir(DIR)
-        const proxies = this.proxyPrefixes.trim().split(/\s+/).filter(Boolean)
-        await fs.writeFile(FILE, JSON.stringify({ channel: this.channel, proxies }))
-        if (showStatus) this.status = '已保存'
-      } catch (e) { this.status = '保存失败：' + (e && e.message ? e.message : e) }
+        // Explicitly create both levels for firmware variants where mkdir is not recursive.
+        const root = '/userdisk/HyperApps_Root'
+        const rootResult = await fs.mkdir(root)
+        if (rootResult === false && !(await fs.exists(root))) {
+          throw new Error('无法创建配置根目录：' + root)
+        }
+        const dirResult = await fs.mkdir(DIR)
+        if (dirResult === false && !(await fs.exists(DIR))) {
+          throw new Error('无法创建配置目录：' + DIR)
+        }
+        const proxies = String(this.proxyPrefixes || '').trim().split(/\\s+/).filter(Boolean)
+        const payload = JSON.stringify({ channel: this.channel, proxies })
+        await fs.writeFile(FILE, payload)
+
+        // Read back to avoid reporting success when the runtime silently failed to write.
+        const saved = JSON.parse(String(await fs.readFile(FILE) || '{}'))
+        const savedProxies = Array.isArray(saved.proxies) ? saved.proxies : []
+        if (saved.channel !== this.channel || savedProxies.join(' ') !== proxies.join(' ')) {
+          throw new Error('写入后校验不一致')
+        }
+        if (showStatus) this.status = '已保存 ' + proxies.length + ' 个下载源'
+      } catch (e) {
+        this.status = '保存失败：' + (e && e.message ? e.message : String(e))
+      }
     },
     openNotifications() { $falcon.navTo('notifications') },
     goBack() { this.$page.finish() }
