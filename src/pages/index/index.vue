@@ -1004,7 +1004,16 @@ export default {
         if (!this.firstLaunchResolved) {
           let completed = false
           try {
-            const welcomeState = JSON.parse(String(await fs.readFile('/userdisk/HyperApps_Root/config/org.coratech.hyperfile/first-launch.json') || '{}'))
+            let welcomeState = {}
+            try {
+              welcomeState = JSON.parse(String(await fs.readFile('/userdisk/HyperApps_Root/config/org.coratech.hyperfile/first-launch.json') || '{}'))
+            } catch (e) {
+              // Migrate the file written by the earlier shared-config layout.
+              try {
+                welcomeState = JSON.parse(String(await fs.readFile('/userdisk/HyperApps_Root/config/first-launch.json') || '{}'))
+                await fs.writeFile('/userdisk/HyperApps_Root/config/org.coratech.hyperfile/first-launch.json', JSON.stringify(welcomeState))
+              } catch (legacyError) {}
+            }
             completed = welcomeState && welcomeState.completed === true
           } catch (e) {}
           this.page = completed ? 'local' : 'welcome'
@@ -1285,6 +1294,12 @@ export default {
       const path = '/userdisk/HyperApps_Root/config/org.coratech.hyperfile/apps-gallery.json'
       let settings = {}
       try { settings = JSON.parse(String(await fs.readFile(path) || '{}')) || {} } catch (e) {}
+      if (!settings.channel && !Array.isArray(settings.proxies)) {
+        // Migrate the accidentally shared Apps Gallery file into this app's namespace.
+        try {
+          settings = JSON.parse(String(await fs.readFile('/userdisk/HyperApps_Root/config/apps-gallery.json') || '{}')) || {}
+        } catch (e) {}
+      }
       if (!settings.channel && !Array.isArray(settings.proxies)) {
         try {
           const legacy = JSON.parse(String(await fs.readFile('/userdisk/HyperFile_Data/apps/settings.json') || '{}'))
