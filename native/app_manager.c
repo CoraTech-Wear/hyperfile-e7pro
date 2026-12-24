@@ -13,10 +13,10 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-#define HF_APP_REGISTRY "/userdisk/miniapp/data/mini_app/pkg/packages.json"
+#define HF_APP_REGISTRY "/userdisk/secondary/miniapp/data/mini_app/pkg/packages.json"
 #define HF_APP_REGISTRY_MAX (1024U * 1024U)
 #define HF_APP_MANIFEST_MAX (128U * 1024U)
-#define HF_APP_PACKAGE_ROOT "/userdisk/miniapp/data/mini_app/pkg"
+#define HF_APP_PACKAGE_ROOT "/userdisk/secondary/miniapp/data/mini_app/pkg"
 
 typedef struct {
     const char *text;
