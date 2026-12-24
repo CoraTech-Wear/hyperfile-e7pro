@@ -16,7 +16,7 @@
         <text class="image-error-title">无法打开图片</text>
         <text class="image-error-message">{{ error }}</text>
       </div>
-      <scroller v-else class="reader-scroll-area image-scroll-area" :style="imageAreaStyle" scroll-x="true" scroll-y="true" show-scrollbar="false">
+      <scroller v-else class="reader-scroll-area image-scroll-area" :style="imageAreaStyle" scroll-direction="horizontal" show-scrollbar="false">
         <image
           class="image-content"
           :src="imageSource"
