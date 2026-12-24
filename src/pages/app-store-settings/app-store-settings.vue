@@ -22,7 +22,7 @@
 </template>
 <script>
 import { fs } from '../../utils/FileSystem/FileSystem.js'
-const DIR = '/userdisk/HyperApps_Root/config'
+const DIR = '/userdisk/HyperApps_Root/config/org.coratech.hyperfile'
 const FILE = DIR + '/apps-gallery.json'
 const OLD_APP = '/userdisk/HyperFile_Data/apps/settings.json'
 const OLD_COMPONENT = '/userdisk/HyperFile_Data/components/settings.json'
@@ -65,7 +65,7 @@ export default {
         if (dirResult === false && !(await fs.exists(DIR))) {
           throw new Error('无法创建配置目录：' + DIR)
         }
-        const proxies = String(this.proxyPrefixes || '').trim().split(/\\s+/).filter(Boolean)
+        const proxies = String(this.proxyPrefixes || '').trim().split(/\s+/).filter(Boolean)
         const payload = JSON.stringify({ channel: this.channel, proxies })
         await fs.writeFile(FILE, payload)
 
