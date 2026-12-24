@@ -39,8 +39,8 @@
     </div></scroller></div>
     <div class="reader-layout-dialog-host">
     <!-- 目录（小说章节自动生成） -->
-    <div class="reader-panel-mask page-frame-dialog-mask" v-if="tocVisible" @click="closeDialog">
-      <div class="toc-panel" @click.stop>
+    <div class="reader-panel-mask page-frame-dialog-mask" v-if="tocVisible" :style="isPortrait ? {left:'0px',right:'0px',top:'0px',bottom:'0px',justifyContent:'center',alignItems:'center'} : {}" @click="closeDialog">
+      <div class="toc-panel" :style="isPortrait ? {width:'432px',height:'420px',marginRight:'0px',marginBottom:'0px'} : {}" @click.stop>
         <div class="reader-panel-header" :style="{flexDirection: 'row'}">
           <text class="reader-panel-title">目录 · {{ chapters.length }} 章</text>
           <div class="reader-panel-close" @click="closeDialog">
@@ -61,8 +61,8 @@
     </div>
 
     <!-- 阅读设置 -->
-    <div class="reader-panel-mask page-frame-dialog-mask" v-if="settingsVisible" @click="closeDialog">
-      <div class="reader-panel" @click.stop>
+    <div class="reader-panel-mask page-frame-dialog-mask" v-if="settingsVisible" :style="isPortrait ? {left:'0px',right:'0px',top:'0px',bottom:'0px',justifyContent:'center',alignItems:'center'} : {}" @click="closeDialog">
+      <div class="reader-panel" :style="isPortrait ? {width:'420px',marginRight:'0px',marginBottom:'0px'} : {}" @click.stop>
         <div class="reader-panel-header" :style="{flexDirection: 'row'}">
           <text class="reader-panel-title">阅读设置</text>
           <div class="reader-panel-close" @click="closeDialog">
@@ -81,12 +81,6 @@
             </div>
           </div>
 
-          <div class="dialog-mask pagination-loading-mask page-frame-dialog-mask" v-if="busy">
-            <div class="dialog-card pagination-loading-card">
-              <text class="dialog-title">{{ busyMessage || '正在处理分页' }}</text>
-              <text class="dialog-description">请稍候，完成后会自动继续。</text>
-            </div>
-          </div>
         </div>
         <div class="reader-setting-row" :style="{flexDirection: 'row'}">
           <text class="reader-setting-label">行距</text>
@@ -100,6 +94,12 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+    <div class="dialog-mask pagination-loading-mask page-frame-dialog-mask" v-if="busy" :style="isPortrait ? {left:'0px',right:'0px',top:'0px',bottom:'0px'} : {}">
+      <div class="dialog-card pagination-loading-card" :style="isPortrait ? {width:'420px'} : {}">
+        <text class="dialog-title">{{ busyMessage || '正在处理分页' }}</text>
+        <text class="dialog-description">请稍候，完成后会自动继续。</text>
       </div>
     </div>
   </div>
