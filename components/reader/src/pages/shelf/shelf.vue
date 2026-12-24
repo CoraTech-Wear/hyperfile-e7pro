@@ -32,7 +32,7 @@
       </scroller>
 
       <div v-if="selectedBook" class="shelf-detail-panel">
-        <scroller class="shelf-detail-scroll" scroll-y="true" show-scrollbar="false">
+        <scroller class="shelf-detail-scroll" scroll-direction="vertical" show-scrollbar="false">
           <text class="shelf-detail-title">{{ selectedBook.name }}</text>
           <text class="shelf-detail-meta">{{ selectedBook.format || 'TXT' }} · {{ selectedBook.pageCount }} 页</text>
           <text class="shelf-detail-meta">阅读进度 {{ percentOf(selectedBook) }}%</text>
