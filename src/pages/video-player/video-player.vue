@@ -12,7 +12,7 @@
         <image class="material-icon" src="/assets/icons/arrow_back.png" />
       </div>
     </div></div>
-    <div class="video-layout-left" v-if="!isPortrait"><scroller class="video-layout-left-scroll" scroll-y="true" show-scrollbar="false"><div class="video-layout-left-content"><div class="video-layout-left-items">
+    <div class="video-layout-left" v-if="!isPortrait"><scroller class="video-layout-left-scroll" scroll-direction="vertical" show-scrollbar="false"><div class="video-layout-left-content"><div class="video-layout-left-items">
       <div class="rail-button rail-button-accent" @click="togglePlayback">
         <text class="video-rail-label">{{ playing ? '暂停' : '播放' }}</text>
       </div>
@@ -25,7 +25,7 @@
       <text v-else-if="error" class="video-message">{{ error }}</text>
     </div>
     </div>
-    <div class="video-layout-right" v-if="!isPortrait"><scroller class="video-layout-right-scroll" scroll-y="true" show-scrollbar="false"><div class="video-layout-right-content">
+    <div class="video-layout-right" v-if="!isPortrait"><scroller class="video-layout-right-scroll" scroll-direction="vertical" show-scrollbar="false"><div class="video-layout-right-content">
       <div class="rail-button" @click="seekBy(-10000)">
         <text class="video-rail-label">-10s</text>
       </div>
