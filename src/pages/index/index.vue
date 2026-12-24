@@ -76,7 +76,7 @@
         <text v-else class="empty-text">此目录为空</text>
       </div>
       <div v-else :class="localBrowserClass">
-        <scroller :class="localShelfClass" :style="localShelfStyle" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
+        <scroller :class="localShelfClass" :style="localShelfStyle" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
           <div :class="entryCardClass(entry)" :style="localFileCardStyle" v-for="entry in entries" :key="entry.path" @click="openLocalEntry(entry)">
             <div :class="entry.isDirectory ? (isPortrait ? 'local-card-folder local-card-folder-portrait' : 'local-card-folder') : (isPortrait ? 'local-card-cover local-card-cover-portrait' : 'local-card-cover')" :style="localCardCoverStyle">
               <image class="local-card-icon" :src="iconFor(entry)" />
@@ -101,7 +101,7 @@
               <text :class="fileDetailTab === 'operations' ? 'file-detail-tab-active-label' : 'file-detail-tab-label'">操作</text>
             </div>
           </div>
-          <scroller class="file-detail-scroll" scroll-y="true" show-scrollbar="false">
+          <scroller class="file-detail-scroll" scroll-direction="vertical" show-scrollbar="false">
             <div v-if="fileDetailTab === 'open'" class="file-open-list">
               <div v-if="selectedEntry.isDirectory" class="file-open-row" @click="OpenSelectedEntry">
                 <image class="file-open-icon" src="/assets/icons/folder_open.png" />
@@ -179,9 +179,9 @@
 
     <!-- 文件共享：服务与共享目录均为横向卡片 -->
     <div class="page-body share-page" v-else-if="page === 'share'">
-      <scroller :class="isPortrait ? 'share-shelf share-shelf-portrait' : 'share-shelf'" :style="{flexDirection: isPortrait ? 'column' : 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
+      <scroller :class="isPortrait ? 'share-shelf share-shelf-portrait' : 'share-shelf'" :style="{flexDirection: isPortrait ? 'column' : 'row'}" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
         <div :class="isPortrait ? 'share-feature-card share-feature-card-portrait' : 'share-feature-card'">
-          <scroller class="card-scroll" scroll-y="true" show-scrollbar="false">
+          <scroller class="card-scroll" scroll-direction="vertical" show-scrollbar="false">
             <text class="section-heading">Wi-Fi 文件共享</text>
             <text class="section-subtitle">{{ running ? '手机或电脑连接同一 Wi-Fi 后扫码访问' : '启动服务后，通过浏览器传输和管理文件' }}</text>
             <div class="share-qr-panel">
@@ -197,7 +197,7 @@
           </scroller>
         </div>
         <div :class="isPortrait ? 'share-directory-card share-directory-card-portrait' : 'share-directory-card'">
-          <scroller class="card-scroll" scroll-y="true" show-scrollbar="false">
+          <scroller class="card-scroll" scroll-direction="vertical" show-scrollbar="false">
             <text class="section-heading">共享目录</text>
             <text class="share-directory-path">/userdisk/Favorite/HyperFile</text>
             <div class="share-file-summary">
@@ -215,7 +215,7 @@
           </scroller>
         </div>
         <div :class="isPortrait ? 'share-info-card share-info-card-portrait' : 'share-info-card'">
-          <scroller class="card-scroll" scroll-y="true" show-scrollbar="false">
+          <scroller class="card-scroll" scroll-direction="vertical" show-scrollbar="false">
             <text class="section-heading">连接信息</text>
             <text class="share-info-label">访问验证码</text>
             <text class="share-info-value">{{ running ? (updateToken || '读取失败') : '—' }}</text>
@@ -232,9 +232,9 @@
 
     <!-- 设置：每组设置独立成卡片，横向滑动 -->
     <div class="page-body settings-body" v-else-if="page === 'settings'">
-      <scroller :class="isPortrait ? 'settings-shelf settings-shelf-portrait' : 'settings-shelf'" :style="{flexDirection: isPortrait ? 'column' : 'row'}" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
+      <scroller :class="isPortrait ? 'settings-shelf settings-shelf-portrait' : 'settings-shelf'" :style="{flexDirection: isPortrait ? 'column' : 'row'}" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
         <div :class="isPortrait ? 'settings-card settings-card-wide settings-card-portrait' : 'settings-card settings-card-wide'">
-          <scroller class="card-scroll" scroll-y="true" show-scrollbar="false">
+          <scroller class="card-scroll" scroll-direction="vertical" show-scrollbar="false">
             <text class="section-heading">设备与服务</text>
             <div class="setting-line">
               <div class="setting-copy">
@@ -262,7 +262,7 @@
           </scroller>
         </div>
         <div :class="isPortrait ? 'settings-card settings-card-actions settings-card-actions-portrait' : 'settings-card settings-card-actions'">
-          <scroller class="card-scroll" scroll-y="true" show-scrollbar="false">
+          <scroller class="card-scroll" scroll-direction="vertical" show-scrollbar="false">
             <text class="section-heading">设备维护</text>
             <div class="setting-action-card" @click="EnableADB">
               <text class="setting-name">打开 ADB</text>
@@ -290,7 +290,7 @@
     </div>
 
     <div class="page-body apps-body" v-else-if="page === 'apps'">
-      <scroller :class="isPortrait ? 'apps-shelf apps-shelf-portrait' : 'apps-shelf'" :style="appsShelfStyle" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
+      <scroller :class="isPortrait ? 'apps-shelf apps-shelf-portrait' : 'apps-shelf'" :style="appsShelfStyle" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
         <div :class="isPortrait ? 'app-card app-card-portrait' : 'app-card'" :style="appCardStyle" v-for="app in appEntries" :key="app.action" @click="openApp(app)">
           <div class="app-card-icon-box">
             <image class="app-card-icon" :src="app.icon" />
@@ -311,7 +311,7 @@
         <text class="empty-text">没有已安装的应用</text>
       </div>
       <div v-else :class="localBrowserClass">
-        <scroller :class="localShelfClass" :style="localShelfStyle" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
+        <scroller :class="localShelfClass" :style="localShelfStyle" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
           <div :class="managedAppCardClass(app)" :style="localFileCardStyle" v-for="app in appManagerEntries" :key="managedEntryKey(app)" @click="selectManagedEntry(app)">
             <div :class="isPortrait ? 'local-card-cover local-card-cover-portrait' : 'local-card-cover'" :style="localCardCoverStyle">
               <image class="local-card-icon" :src="managedEntryIcon(app)" />
@@ -338,7 +338,7 @@
               <text :class="appManagerDetailTab === 'operations' ? 'file-detail-tab-active-label' : 'file-detail-tab-label'">操作</text>
             </div>
           </div>
-          <scroller class="file-detail-scroll" scroll-y="true" show-scrollbar="false">
+          <scroller class="file-detail-scroll" scroll-direction="vertical" show-scrollbar="false">
             <div v-if="appManagerDetailTab === 'start'" class="file-open-list">
               <div class="file-open-row" @click="StartManagedApp(selectedManagedApp)">
                 <image class="file-open-icon" :src="managedEntryIcon(selectedManagedApp)" />
@@ -373,7 +373,7 @@
       <div v-else-if="componentError" class="local-status"><text class="error-text">{{ componentError }}</text></div>
       <div v-else-if="componentReleases.length === 0" class="local-status"><text class="empty-text">暂无可用组件版本</text></div>
       <div v-else :class="localBrowserClass">
-        <scroller :class="localShelfClass" :style="localShelfStyle" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
+        <scroller :class="localShelfClass" :style="localShelfStyle" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
           <div :class="componentSelected && componentSelected.id === release.id ? (isPortrait ? 'local-file-card local-file-card-portrait local-file-card-selected' : 'local-file-card local-file-card-selected') : (isPortrait ? 'local-file-card local-file-card-portrait' : 'local-file-card')" :style="localFileCardStyle" v-for="release in componentReleases" :key="release.id" @click="selectComponentRelease(release)">
             <div :class="isPortrait ? 'local-card-cover local-card-cover-portrait' : 'local-card-cover'" :style="localCardCoverStyle"><image class="local-card-icon" src="/assets/icons/package.png" /></div>
             <div :class="isPortrait ? 'local-card-name-viewport local-card-name-viewport-portrait' : 'local-card-name-viewport'"><text class="local-card-name">Video Player</text></div>
@@ -389,7 +389,7 @@
             <div :class="componentDetailTab === 'install' ? 'file-detail-tab file-detail-tab-active' : 'file-detail-tab'" @click="componentDetailTab = 'install'"><text :class="componentDetailTab === 'install' ? 'file-detail-tab-active-label' : 'file-detail-tab-label'">安装</text></div>
             <div :class="componentDetailTab === 'properties' ? 'file-detail-tab file-detail-tab-active' : 'file-detail-tab'" @click="componentDetailTab = 'properties'"><text :class="componentDetailTab === 'properties' ? 'file-detail-tab-active-label' : 'file-detail-tab-label'">属性</text></div>
           </div>
-          <scroller class="file-detail-scroll" scroll-y="true" show-scrollbar="false">
+          <scroller class="file-detail-scroll" scroll-direction="vertical" show-scrollbar="false">
             <div v-if="componentDetailTab === 'install'" class="file-open-list">
               <div class="file-open-row" @click="installSelectedComponent"><image class="file-open-icon" src="/assets/icons/package.png" /><text class="file-open-label">{{ componentInstalling ? '正在安装…' : (componentInstalled ? '重新安装 / 更新' : '下载并安装') }}</text></div>
               <div v-if="componentInstalled" class="file-open-row" @click="uninstallSelectedComponent"><image class="file-open-icon" src="/assets/icons/remove.png" /><text class="file-open-label">卸载组件</text></div>
@@ -414,7 +414,7 @@
       <div v-else-if="appStoreError" class="local-status"><text class="error-text">{{ appStoreError }}</text></div>
       <div v-else-if="appStoreEntries.length === 0" class="local-status"><text class="empty-text">{{ appStoreStatus || '当前频道暂无可用应用' }}</text></div>
       <div v-else :class="localBrowserClass">
-        <scroller :class="localShelfClass" :style="localShelfStyle" :scroll-y="isPortrait" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
+        <scroller :class="localShelfClass" :style="localShelfStyle" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
           <div :class="appStoreSelected && appStoreSelected.key === app.key ? (isPortrait ? 'local-file-card local-file-card-portrait local-file-card-selected' : 'local-file-card local-file-card-selected') : (isPortrait ? 'local-file-card local-file-card-portrait' : 'local-file-card')" :style="localFileCardStyle" v-for="app in appStoreEntries" :key="app.key" @click="selectStoreApp(app)">
             <div class="local-card-cover"><image class="local-card-icon" src="/assets/icons/package.png" /></div>
             <div :class="isPortrait ? 'local-card-name-viewport local-card-name-viewport-portrait' : 'local-card-name-viewport'"><text class="local-card-name">{{ app.name }}</text></div>
@@ -430,7 +430,7 @@
             <div :class="appStoreDetailTab === 'install' ? 'file-detail-tab file-detail-tab-active' : 'file-detail-tab'" @click="appStoreDetailTab = 'install'"><text :class="appStoreDetailTab === 'install' ? 'file-detail-tab-active-label' : 'file-detail-tab-label'">安装</text></div>
             <div :class="appStoreDetailTab === 'properties' ? 'file-detail-tab file-detail-tab-active' : 'file-detail-tab'" @click="appStoreDetailTab = 'properties'"><text :class="appStoreDetailTab === 'properties' ? 'file-detail-tab-active-label' : 'file-detail-tab-label'">属性</text></div>
           </div>
-          <scroller class="file-detail-scroll" scroll-y="true" show-scrollbar="false">
+          <scroller class="file-detail-scroll" scroll-direction="vertical" show-scrollbar="false">
             <div v-if="appStoreDetailTab === 'install'" class="file-open-list">
               <div class="file-open-row" @click="installStoreApp"><image class="file-open-icon" src="/assets/icons/package.png" /><text class="file-open-label">{{ appStoreInstalling ? '正在下载并安装…' : (appStoreSelected.installed ? '重新安装 / 更新' : '下载并安装') }}</text></div>
               <div v-if="appStoreSelected.installed" class="file-open-row" @click="uninstallStoreApp"><image class="file-open-icon" src="/assets/icons/remove.png" /><text class="file-open-label">卸载</text></div>
@@ -466,7 +466,7 @@
         <text class="about-update-status" @click="$falcon.navTo('app-update')">{{ updateStatus === 'checking' ? '正在检测更新…' : (updateStatus === 'available' ? '发现新版本，点击查看详情' : (updateStatus === 'current' ? '已是最新版本，查看更新信息' : (updateStatus === 'error' ? '检测更新失败，点击重试' : '点击检查更新'))) }}</text>
       </div>
       <div :class="aboutRightPanelClass">
-        <scroller class="about-info-scroll" scroll-y="true" show-scrollbar="false">
+        <scroller class="about-info-scroll" scroll-direction="vertical" show-scrollbar="false">
           <div class="about-info-content">
             <div class="about-info-row" :style="{flexDirection: 'row'}">
               <text class="about-info-label">提交</text>
@@ -524,7 +524,7 @@
           </div>
         </div>
         <text v-if="moveError" class="error-text">{{ moveError }}</text>
-        <scroller class="move-picker-scroll" scroll-y="true" show-scrollbar="false">
+        <scroller class="move-picker-scroll" scroll-direction="vertical" show-scrollbar="false">
           <text v-if="moveLoading" class="empty-text">正在读取文件夹…</text>
           <div class="move-folder-row" v-for="folder in moveDirectories" :key="folder.path" @click="openMoveFolder(folder)">
             <image class="move-folder-icon" src="/assets/icons/folder.png" width="26" height="26" />
@@ -629,7 +629,7 @@
       <div class="dialog-card diagnostics-card">
         <text class="dialog-title">{{ scriptRunning ? '脚本运行中' : '脚本运行结果' }}</text>
         <text class="diagnostic-label">{{ scriptResultTitle }}</text>
-        <scroller class="diagnostics-scroll" scroll-y="true" show-scrollbar="false">
+        <scroller class="diagnostics-scroll" scroll-direction="vertical" show-scrollbar="false">
           <text class="script-output">{{ scriptResultText }}</text>
         </scroller>
         <div class="dialog-actions">
@@ -659,7 +659,7 @@
     <div class="dialog-mask" v-if="showDiagnostics">
       <div class="dialog-card diagnostics-card">
         <text class="dialog-title">HTTP 服务诊断</text>
-        <scroller class="diagnostics-scroll" scroll-y="true" show-scrollbar="false">
+        <scroller class="diagnostics-scroll" scroll-direction="vertical" show-scrollbar="false">
           <div class="diagnostic-row" v-for="line in diagnosticLines" :key="line.label">
             <text class="diagnostic-label">{{ line.label }}</text>
             <text class="diagnostic-value">{{ line.value }}</text>
