@@ -152,7 +152,7 @@ static int write_state(const char *state)
  */
 static int find_package_binary(const char *prefix, char *out, size_t capacity)
 {
-    const char *root = "/userdisk/miniapp/data/mini_app/pkg";
+    const char *root = "/userdisk/secondary/miniapp/data/mini_app/pkg";
     const char *slots[] = { "a", "b" };
     const char *abis[3];
     struct utsname uts;
