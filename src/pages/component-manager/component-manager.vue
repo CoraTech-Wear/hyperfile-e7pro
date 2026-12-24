@@ -7,7 +7,7 @@
       <div class="component-notification" @click="openSettings"><image class="component-settings-icon" src="/assets/icons/settings.png" /></div>
       <div class="component-notification" @click="openNotifications"><image class="component-settings-icon" src="/assets/icons/history.png" /></div>
     </div>
-    <scroller class="component-list" scroll-y="true" show-scrollbar="false">
+    <scroller class="component-list" scroll-direction="vertical" show-scrollbar="false">
       <text v-if="loading" class="component-empty">正在获取组件…</text>
       <text v-else-if="error" class="component-error">{{ error }}</text>
       <text v-else-if="releases.length === 0" class="component-empty">当前通道暂无可用组件</text>
