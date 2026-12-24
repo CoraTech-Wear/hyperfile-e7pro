@@ -4,6 +4,7 @@
  */
 #define _GNU_SOURCE
 #include "http_server.h"
+#include "device_discovery.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -87,6 +88,14 @@ int main(int argc, char **argv)
     }
     fprintf(stderr, "[httpd] TCP listener ready on port %d\\n", port);
     fflush(stderr);
+    if (hf_discovery_start(port) != 0) {
+        fprintf(stderr, "[httpd] LAN discovery unavailable: errno=%d (%s)\\n",
+                errno, strerror(errno));
+        fflush(stderr);
+    } else {
+        fprintf(stderr, "[httpd] LAN discovery active on UDP %d\\n", 37845);
+        fflush(stderr);
+    }
     if (write_update_token() != 0) {
         int saved = errno;
         fprintf(stderr, "[httpd] update token creation failed: errno=%d (%s)\\n",
@@ -140,6 +149,12 @@ int main(int argc, char **argv)
             char json[1400];
             make_status_json(json, sizeof(json));
             (void)send(client, json, strlen(json), 0);
+        } else if (n > 0 && strncmp(command, "PEERS", 5) == 0) {
+            char json[4096];
+            if (hf_discovery_peers_json(json, sizeof(json)) == 0)
+                (void)send(client, json, strlen(json), 0);
+            else
+                (void)send(client, "[]", 2, 0);
         } else if (n > 0 && strncmp(command, "STOP", 4) == 0) {
             (void)send(client, "{\"ok\":true,\"stopping\":true}", sizeof("{\"ok\":true,\"stopping\":true}") - 1, 0);
             g_quit = 1;
@@ -151,6 +166,7 @@ int main(int argc, char **argv)
 
     fprintf(stderr, "[httpd] stopping\\n");
     fflush(stderr);
+    hf_discovery_stop();
     hf_server_stop();
     close(control_fd);
     unlink(CONTROL_SOCKET);
