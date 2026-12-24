@@ -1032,7 +1032,7 @@ export default {
     async finishFirstLaunch() {
       if (this.page !== 'welcome') return
       try {
-        await fs.writeFile('/userdisk/HyperApps_Root/config/first-launch.json', JSON.stringify({ completed: true }))
+        await fs.writeFile('/userdisk/HyperApps_Root/config/org.coratech.hyperfile/first-launch.json', JSON.stringify({ completed: true }))
       } catch (e) {
         this.showToast('无法保存首次启动状态：' + (e && e.message ? e.message : e))
         return
@@ -1745,14 +1745,32 @@ export default {
       this.componentDetailTab = 'install'
     },
     async loadComponentSettings() {
+      const dir = '/userdisk/HyperApps_Root/config/org.coratech.hyperfile'
+      await fs.mkdir(dir)
       try {
-        const raw = await fs.readFile('/userdisk/HyperApps_Root/config/org.coratech.hyperfile/components.json')
-        const settings = JSON.parse(String(raw || '{}'))
-        this.componentProxyPrefix = String(settings.proxyPrefix || '')
+        let settings = {}
+        try {
+          settings = JSON.parse(String(await fs.readFile(dir + '/components.json') || '{}'))
+        } catch (e) {
+          // One-time migration from the previous HyperFile data layout.
+          try {
+            settings = JSON.parse(String(await fs.readFile('/userdisk/HyperFile_Data/components/settings.json') || '{}'))
+            await fs.writeFile(dir + '/components.json', JSON.stringify(settings))
+          } catch (legacyError) {}
+        }
+        this.componentProxyPrefix = String(settings.proxyPrefix || this.componentProxyPrefix || '')
       } catch (e) { this.componentProxyPrefix = '' }
       try {
-        const raw = await fs.readFile('/userdisk/HyperApps_Root/config/org.coratech.hyperfile/update-settings.json')
-        const settings = JSON.parse(String(raw || '{}'))
+        let settings = {}
+        try {
+          settings = JSON.parse(String(await fs.readFile(dir + '/update-settings.json') || '{}'))
+        } catch (e) {
+          // Migrate the old update channel preference into the app namespace.
+          try {
+            settings = JSON.parse(String(await fs.readFile('/userdisk/HyperFile_Data/update-settings.json') || '{}'))
+            await fs.writeFile(dir + '/update-settings.json', JSON.stringify(settings))
+          } catch (legacyError) {}
+        }
         this.updateChannel = settings.channel === 'dev' ? 'dev' : 'stable'
       } catch (e) { this.updateChannel = 'stable' }
     },
