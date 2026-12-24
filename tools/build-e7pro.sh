@@ -81,7 +81,7 @@ echo "== toolchain: $GCC =="
 echo "== [1/7] standalone HTTP daemon =="
 "${CC[@]}" -O2 -g0 -fno-ident -ffile-prefix-map="$ROOT"=. -static-libgcc \
   -I "$INC" \
-  "$ROOT/native/http_server.c" "$ROOT/native/web_shell.c" "$ROOT/native/file_manager.c" \
+  "$ROOT/native/http_server.c" "$ROOT/native/device_discovery.c" "$ROOT/native/web_shell.c" "$ROOT/native/file_manager.c" \
   "$ROOT/native/app_manager.c" "$ROOT/native/amr_info.c" "$ROOT/native/amr_update.c" \
   "$ROOT/native/httpd_main.c" \
   -lpthread -o "$OUT/hyperfile-httpd"
