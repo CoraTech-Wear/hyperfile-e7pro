@@ -3,5 +3,6 @@ export default {
   version: '0.2.0',
   commit: 'local',
   branch: 'local',
-  builtAt: '—'
+  builtAt: '—',
+  target: 'e7pro'
 }
