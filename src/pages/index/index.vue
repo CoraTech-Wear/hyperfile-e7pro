@@ -75,14 +75,15 @@
         <text v-else-if="localError" class="error-text">{{ localError }}</text>
         <text v-else class="empty-text">此目录为空</text>
       </div>
-      <div v-else :class="localBrowserClass">
-        <scroller :class="localShelfClass" :style="localShelfStyle" :scroll-direction="isPortrait ? 'vertical' : 'horizontal'" show-scrollbar="false">
-          <div :class="entryCardClass(entry)" :style="localFileCardStyle" v-for="entry in entries" :key="entry.path" @click="openLocalEntry(entry)">
-            <div :class="entry.isDirectory ? (isPortrait ? 'local-card-folder local-card-folder-portrait' : 'local-card-folder') : (isPortrait ? 'local-card-cover local-card-cover-portrait' : 'local-card-cover')" :style="localCardCoverStyle">
-              <image class="local-card-icon" :src="iconFor(entry)" />
+      <div v-else class="file-list-browser">
+        <scroller class="file-list-scroll" scroll-direction="vertical" show-scrollbar="false">
+          <div :class="selectedEntry && selectedEntry.path === entry.path ? 'file-list-row file-list-row-selected' : 'file-list-row'" v-for="entry in entries" :key="entry.path" @click="openLocalEntry(entry)">
+            <image class="file-list-icon" :src="iconFor(entry)" />
+            <div class="file-list-copy">
+              <text class="file-list-name">{{ entry.name }}</text>
+              <text class="file-list-meta">{{ entry.isDirectory ? '文件夹' : formatSize(entry.size) }}</text>
             </div>
-            <text class="local-card-name">{{ entry.name }}</text>
-            <text class="local-card-meta">{{ entry.isDirectory ? '文件夹' : formatSize(entry.size) }}</text>
+            <image class="file-list-chevron" src="/assets/icons/chevron_right.png" />
           </div>
         </scroller>
         <div v-if="showFileActions && selectedEntry" :class="fileDetailPanelClass">
@@ -2535,6 +2536,16 @@ export default {
 .welcome-word-apps { color:#2655ff; }
 .welcome-next { width:100px; height:100px; margin-left:10px; flex-shrink:0; align-items:center; justify-content:center; border-radius:35px; background-color:#2655ff; }
 .welcome-next-icon { width:50px; height:50px; object-fit:contain; }
+
+.file-list-browser { width:100%; height:0; flex:1; min-height:0; flex-direction:column; padding:4px 12px 12px; }
+.file-list-scroll { width:100%; height:0; flex:1; flex-direction:column; }
+.file-list-row { width:100%; min-height:64px; padding:8px 12px; margin-bottom:1px; flex-direction:row; align-items:center; border-bottom:1px solid @outline-variant; }
+.file-list-row-selected { background-color:@surface-container; border-radius:10px; }
+.file-list-icon { width:36px; height:36px; margin-right:12px; object-fit:contain; flex-shrink:0; }
+.file-list-copy { height:44px; flex:1; min-width:0; flex-direction:column; justify-content:center; }
+.file-list-name { color:@on-surface; font-size:14px; lines:1; text-overflow:ellipsis; }
+.file-list-meta { margin-top:4px; color:@on-surface-variant; font-size:11px; }
+.file-list-chevron { width:16px; height:16px; margin-left:8px; opacity:0.55; flex-shrink:0; }
 
 .local-browser-portrait { flex-direction:column; }
 .local-shelf-portrait { width:100%; height:0; flex:1; padding:0 12px; flex-direction:row; flex-wrap:wrap; align-content:flex-start; }
