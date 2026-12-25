@@ -24,7 +24,7 @@
 #include <fcntl.h>
 
 #define HF_DISCOVERY_PORT 37845
-#define HF_DISCOVERY_INTERVAL 3
+#define HF_DISCOVERY_INTERVAL 1
 #define HF_PEER_TTL 10
 #define HF_PEER_LIMIT 24
 #define HF_PACKET_SIZE 64
