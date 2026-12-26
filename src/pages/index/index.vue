@@ -1098,16 +1098,6 @@ export default {
         try { session.close() } catch (e) {}
       }
     },
-    commitActiveTextInput() {
-      const session = this.activeTextInput
-      this.activeTextInput = null
-      if (session && typeof session.commit === 'function') {
-        try { return session.commit() } catch (e) {
-          this.showToast('无法读取输入内容：' + (e && e.message ? e.message : e))
-        }
-      }
-      return false
-    },
     async launchTextInput(config, onValue) {
       this.closeActiveTextInput()
       try {
