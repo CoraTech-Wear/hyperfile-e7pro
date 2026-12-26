@@ -11,7 +11,7 @@
       <div class="miuix-card app-update-card">
         <text class="section-heading">{{ manifest ? (manifest.name || 'HyperApps') + ' · ' + (manifest.version || '未知版本') : 'HyperApps' }}</text>
         <text class="app-update-state">{{ status === 'installing' ? '正在安装…' : (status === 'checking' ? '正在检查…' : (status === 'available' ? '发现更新' : (status === 'current' ? '已是最新版本' : (status === 'error' ? '检查失败' : '未检查')))) }}</text>
-        <text class="setting-description">{{ channel === 'dev' ? '开发版' : '稳定版' }}</text>
+        <text class="setting-description">E7 Pro 专用更新通道 · E7PRO-CHANNEL</text>
         <text class="setting-description">当前版本：{{ build.version }}</text>
         <text v-if="manifest" class="setting-description">最新版本：{{ manifest.version }}</text>
         <text v-if="status === 'error' && message" class="setting-description">{{ message }}</text>
@@ -33,7 +33,7 @@ export default {
   data() {
     return {
       build: { version: BuildInfo.version || '0.1.0', commit: BuildInfo.commit || 'local' },
-      channel: 'stable', status: 'idle', manifest: null, message: '',
+      channel: 'e7pro', status: 'idle', manifest: null, message: '',
       checking: false, installing: false, proxyPrefix: '',
       checkAgain: false, activeChannel: '', checkedChannel: ''
     }
@@ -51,8 +51,7 @@ export default {
     async getNative() { const m = await import('hyperfile_local_ops'); return m.default || m },
     async loadSettings() {
       try {
-        const value = JSON.parse(String(await fs.readFile(DATA_DIR + '/update-settings.json') || '{}'))
-        this.channel = value.channel === 'dev' ? 'dev' : 'stable'
+        this.channel = 'e7pro'
       } catch (e) { this.channel = 'stable' }
       try {
         const value = JSON.parse(String(await fs.readFile(DATA_DIR + '/components/settings.json') || '{}'))
@@ -102,12 +101,12 @@ export default {
           this.status = 'checking'
           try {
             await fs.mkdir(DIR)
-            const tag = channel === 'dev' ? 'DEV-CHANNEL' : 'STABLE-CHANNEL'
-            const url = 'https://github.com/yizigezi/hyperfile/releases/download/' + tag + '/release-manifest.json'
+            const tag = 'E7PRO-CHANNEL'
+            const url = 'https://github.com/CoraTech-Wear/hyperfile-e7pro/releases/download/' + tag + '/release-manifest-e7pro.json'
             const path = DIR + '/release-manifest-page.json'
             await this.download(url, path, 60)
             const value = JSON.parse(String(await fs.readFile(path) || '{}'))
-            if (String(value.appid || '') !== APP_ID || !value.commit || value.channel !== channel) throw new Error('更新清单无效')
+            if (String(value.appid || '') !== APP_ID || !value.commit || value.channel !== 'e7pro' || value.target !== 'e7pro' || value.libc !== 'uclibc-ng' || value.asset !== 'HyperFile-E7Pro.amr') throw new Error('E7 Pro 更新清单无效或目标平台不匹配')
             if (this.checkAgain || this.channel !== channel) continue
             this.manifest = value
             const local = String(this.build.commit || '').toLowerCase()
@@ -130,20 +129,20 @@ export default {
       let notice = null
       try {
         notice = await addNotification({ title: 'HyperApps 更新', message: '正在准备下载更新文件…', progress: 5 })
-        const tag = this.channel === 'dev' ? 'DEV-CHANNEL' : 'STABLE-CHANNEL'
-        const base = 'https://github.com/yizigezi/hyperfile/releases/download/' + tag + '/'
-        const names = ['release-manifest.json', 'HyperFile.amr', 'SHA256SUMS']
-        const outputs = [DIR + '/release-manifest.json', DIR + '/HyperFile.amr', DIR + '/SHA256SUMS']
+        const tag = 'E7PRO-CHANNEL'
+        const base = 'https://github.com/CoraTech-Wear/hyperfile-e7pro/releases/download/' + tag + '/'
+        const names = ['release-manifest-e7pro.json', 'HyperFile-E7Pro.amr', 'SHA256SUMS-E7PRO']
+        const outputs = [DIR + '/release-manifest-e7pro.json', DIR + '/HyperFile-E7Pro.amr', DIR + '/SHA256SUMS-E7PRO']
         for (let i = 0; i < names.length; i++) {
           await updateNotification(notice, { message: '正在下载 ' + names[i] + '（' + (i + 1) + '/3）', progress: 8 + i * 22 })
           await this.download(base + names[i], outputs[i], 300)
           await updateNotification(notice, { progress: 12 + (i + 1) * 22 })
         }
         await updateNotification(notice, { message: '正在校验更新包…', progress: 78 })
-        const check = '#!/bin/sh\nset -eu\ncd ' + this.shellQuote(DIR) + '\nsha256sum -c SHA256SUMS\n'
+        const check = '#!/bin/sh\nset -eu\ncd ' + this.shellQuote(DIR) + '\nsha256sum -c SHA256SUMS-E7PRO\n'
         await this.runScript(check, 90000)
         const value = JSON.parse(String(await fs.readFile(outputs[0]) || '{}'))
-        if (String(value.appid || '') !== APP_ID || String(value.commit || '') !== String(this.manifest.commit || '') || value.asset !== 'HyperFile.amr' || value.channel !== this.channel) throw new Error('更新包与清单不匹配')
+        if (String(value.appid || '') !== APP_ID || String(value.commit || '') !== String(this.manifest.commit || '') || value.asset !== 'HyperFile-E7Pro.amr' || value.channel !== 'e7pro' || value.target !== 'e7pro' || value.libc !== 'uclibc-ng') throw new Error('E7 Pro 更新包与清单不匹配')
         await updateNotification(notice, { message: '校验通过，正在启动自更新器…', progress: 90 })
         const native = await this.getNative()
         const task = await native.updateAmr(outputs[1])
