@@ -15,6 +15,8 @@
 #define _GNU_SOURCE
 #include "quickjs.h"
 
+#include "peer_transfer.h"
+
 #include <dirent.h>
 #include <dlfcn.h>
 #include <elf.h>
@@ -95,6 +97,36 @@ static JSValue promise_errno(JSContext *ctx, const char *operation, int error)
     snprintf(message, sizeof(message), "%s: errno=%d (%s)",
              operation, error, strerror(error));
     return promise_error(ctx, message);
+}
+
+/* ---------- Peer transfer helpers ---------- */
+
+#define PEER_JSON_LARGE  (256 * 1024)
+#define PEER_JSON_SMALL  (64 * 1024)
+
+/* Copy a JS string argument into a fixed buffer. Non-strings are rejected. */
+static int js_arg_string(JSContext *ctx, JSValueConst val, char *out, size_t cap)
+{
+    const char *text;
+    if (!JS_IsString(val)) { errno = EINVAL; return -1; }
+    text = JS_ToCString(ctx, val);
+    if (!text) { errno = EINVAL; return -1; }
+    snprintf(out, cap, "%s", text);
+    JS_FreeCString(ctx, text);
+    return 0;
+}
+
+/* Point the transfer engine at the local shared root, creating it if absent. */
+static void peer_configure_root(const char *dir)
+{
+    struct stat info;
+    if (!dir || !dir[0]) dir = DEFAULT_UPLOAD_DIR;
+    if (stat(dir, &info) == 0) {
+        if (!S_ISDIR(info.st_mode)) return;
+    } else {
+        (void)mkdir(dir, 0755);
+    }
+    (void)hf_peer_configure(dir);
 }
 
 /* ---------- Small, errno-preserving filesystem primitives ---------- */
@@ -857,6 +889,11 @@ static JSValue js_start(JSContext *ctx, JSValueConst this_val,
         return promise_error(ctx, "invalid port or upload directory");
     }
 
+    /* Confine peer transfers to the shared folder shown in the UI
+     * (/userdisk/Favorite/HyperFile), never the whole served tree that
+     * start() may pass as its HTTP root. */
+    peer_configure_root(DEFAULT_UPLOAD_DIR);
+
     if (control_request("STATUS", response, sizeof(response)) == 0) {
         if (argc > 1) JS_FreeCString(ctx, directory);
         return promise_result(ctx,
@@ -889,6 +926,8 @@ static JSValue js_stop(JSContext *ctx, JSValueConst this_val,
     char response[256];
     int error;
     (void)this_val; (void)argc; (void)argv;
+    /* Cancel any in-flight peer transfers before tearing the service down. */
+    hf_peer_transfer_stop();
     if (control_request("STOP", response, sizeof(response)) == 0)
         return promise_result(ctx,
             JS_ParseJSON(ctx, response, strlen(response), "<httpd-stop>"), 0);
@@ -910,6 +949,130 @@ static JSValue js_devices(JSContext *ctx, JSValueConst this_val,
     if (control_unavailable_error(errno))
         return promise_json(ctx, "[]");
     return promise_errno(ctx, "control PEERS failed", errno);
+}
+
+/* Acknowledge a queued transfer job with its id. */
+static JSValue promise_job_ack(JSContext *ctx, const char *id)
+{
+    char json[64];
+    snprintf(json, sizeof(json), "{\"ok\":true,\"id\":\"%s\"}", id);
+    return promise_json(ctx, json);
+}
+
+/* Run a producer that fills a heap buffer with JSON, then hand the parsed
+ * object to JavaScript. Keeps large listings off the QuickJS stack. */
+static JSValue promise_module_json(JSContext *ctx,
+                                   int (*producer)(char *, size_t),
+                                   size_t capacity, const char *operation)
+{
+    char *buffer = malloc(capacity);
+    JSValue value;
+    if (!buffer) return promise_error(ctx, "out of memory");
+    if (producer(buffer, capacity) != 0) {
+        int error = errno;
+        free(buffer);
+        return promise_errno(ctx, operation, error);
+    }
+    value = JS_ParseJSON(ctx, buffer, strlen(buffer), "<hyperfile-peer>");
+    free(buffer);
+    if (JS_IsException(value)) return promise_error(ctx, "invalid peer response");
+    return promise_result(ctx, value, 0);
+}
+
+/* peerBrowse(ip, port, code, dir) -> {ok, id}; poll peerListing for results. */
+static JSValue js_peer_browse(JSContext *ctx, JSValueConst this_val,
+                              int argc, JSValueConst *argv)
+{
+    char ip[HF_PEER_IP], code[32], dir[HF_PEER_PATH], id[HF_PEER_ID];
+    int32_t port = 0;
+    (void)this_val;
+    if (argc < 3) return promise_error(ctx, "peerBrowse: ip, port, code required");
+    if (js_arg_string(ctx, argv[0], ip, sizeof(ip)) != 0)
+        return promise_error(ctx, "peerBrowse: invalid ip");
+    if (JS_ToInt32(ctx, &port, argv[1]) < 0 || port < 1 || port > 65535)
+        return promise_error(ctx, "peerBrowse: invalid port");
+    if (js_arg_string(ctx, argv[2], code, sizeof(code)) != 0)
+        return promise_error(ctx, "peerBrowse: invalid code");
+    dir[0] = '\0';
+    if (argc > 3 && !JS_IsUndefined(argv[3]) && !JS_IsNull(argv[3]) &&
+        js_arg_string(ctx, argv[3], dir, sizeof(dir)) != 0)
+        return promise_error(ctx, "peerBrowse: invalid dir");
+    if (hf_peer_browse_start(ip, port, code, dir, id, sizeof(id)) != 0)
+        return promise_errno(ctx, "peerBrowse failed", errno);
+    return promise_job_ack(ctx, id);
+}
+
+/* peerListing() -> {ok, listing:{path,entries:[...]}} | {ok:false,pending} | {ok:false,error} */
+static JSValue js_peer_listing(JSContext *ctx, JSValueConst this_val,
+                               int argc, JSValueConst *argv)
+{
+    (void)this_val; (void)argc; (void)argv;
+    return promise_module_json(ctx, hf_peer_listing_json, PEER_JSON_LARGE,
+                               "peerListing failed");
+}
+
+/* peerFetch(ip, port, code, remotePath) -> {ok, id}; poll peerJobs for progress. */
+static JSValue js_peer_fetch(JSContext *ctx, JSValueConst this_val,
+                             int argc, JSValueConst *argv)
+{
+    char ip[HF_PEER_IP], code[32], remote[HF_PEER_PATH], id[HF_PEER_ID];
+    int32_t port = 0;
+    (void)this_val;
+    if (argc < 4) return promise_error(ctx, "peerFetch: ip, port, code, path required");
+    if (js_arg_string(ctx, argv[0], ip, sizeof(ip)) != 0)
+        return promise_error(ctx, "peerFetch: invalid ip");
+    if (JS_ToInt32(ctx, &port, argv[1]) < 0 || port < 1 || port > 65535)
+        return promise_error(ctx, "peerFetch: invalid port");
+    if (js_arg_string(ctx, argv[2], code, sizeof(code)) != 0)
+        return promise_error(ctx, "peerFetch: invalid code");
+    if (js_arg_string(ctx, argv[3], remote, sizeof(remote)) != 0 || !remote[0])
+        return promise_error(ctx, "peerFetch: invalid path");
+    if (hf_peer_download_start(ip, port, code, remote, id, sizeof(id)) != 0)
+        return promise_errno(ctx, "peerFetch failed", errno);
+    return promise_job_ack(ctx, id);
+}
+
+/* peerPush(ip, port, code, localPath) -> {ok, id}; localPath is root-relative. */
+static JSValue js_peer_push(JSContext *ctx, JSValueConst this_val,
+                            int argc, JSValueConst *argv)
+{
+    char ip[HF_PEER_IP], code[32], local[HF_PEER_PATH], id[HF_PEER_ID];
+    int32_t port = 0;
+    (void)this_val;
+    if (argc < 4) return promise_error(ctx, "peerPush: ip, port, code, path required");
+    if (js_arg_string(ctx, argv[0], ip, sizeof(ip)) != 0)
+        return promise_error(ctx, "peerPush: invalid ip");
+    if (JS_ToInt32(ctx, &port, argv[1]) < 0 || port < 1 || port > 65535)
+        return promise_error(ctx, "peerPush: invalid port");
+    if (js_arg_string(ctx, argv[2], code, sizeof(code)) != 0)
+        return promise_error(ctx, "peerPush: invalid code");
+    if (js_arg_string(ctx, argv[3], local, sizeof(local)) != 0 || !local[0])
+        return promise_error(ctx, "peerPush: invalid path");
+    if (hf_peer_upload_start(ip, port, code, local, id, sizeof(id)) != 0)
+        return promise_errno(ctx, "peerPush failed", errno);
+    return promise_job_ack(ctx, id);
+}
+
+/* peerJobs() -> {ok, jobs:[{id,kind,status,peer,path,done,total,message}]} */
+static JSValue js_peer_jobs(JSContext *ctx, JSValueConst this_val,
+                            int argc, JSValueConst *argv)
+{
+    (void)this_val; (void)argc; (void)argv;
+    return promise_module_json(ctx, hf_peer_jobs_json, PEER_JSON_SMALL,
+                               "peerJobs failed");
+}
+
+/* peerCancel(id) -> {ok} */
+static JSValue js_peer_cancel(JSContext *ctx, JSValueConst this_val,
+                              int argc, JSValueConst *argv)
+{
+    char id[HF_PEER_ID];
+    (void)this_val;
+    if (argc < 1 || js_arg_string(ctx, argv[0], id, sizeof(id)) != 0 || !id[0])
+        return promise_error(ctx, "peerCancel: id required");
+    if (hf_peer_job_cancel(id) != 0)
+        return promise_errno(ctx, "peerCancel failed", errno);
+    return promise_json(ctx, "{\"ok\":true}");
 }
 
 static JSValue js_update_token(JSContext *ctx, JSValueConst this_val,
@@ -958,6 +1121,12 @@ static int module_init(JSContext *ctx, JSModuleDef *module)
     JS_SetPropertyStr(ctx, api, "stop", JS_NewCFunction(ctx, js_stop, "stop", 0));
     JS_SetPropertyStr(ctx, api, "status", JS_NewCFunction(ctx, js_status, "status", 0));
     JS_SetPropertyStr(ctx, api, "devices", JS_NewCFunction(ctx, js_devices, "devices", 0));
+    JS_SetPropertyStr(ctx, api, "peerBrowse", JS_NewCFunction(ctx, js_peer_browse, "peerBrowse", 4));
+    JS_SetPropertyStr(ctx, api, "peerListing", JS_NewCFunction(ctx, js_peer_listing, "peerListing", 0));
+    JS_SetPropertyStr(ctx, api, "peerFetch", JS_NewCFunction(ctx, js_peer_fetch, "peerFetch", 4));
+    JS_SetPropertyStr(ctx, api, "peerPush", JS_NewCFunction(ctx, js_peer_push, "peerPush", 4));
+    JS_SetPropertyStr(ctx, api, "peerJobs", JS_NewCFunction(ctx, js_peer_jobs, "peerJobs", 0));
+    JS_SetPropertyStr(ctx, api, "peerCancel", JS_NewCFunction(ctx, js_peer_cancel, "peerCancel", 1));
     JS_SetModuleExport(ctx, module, "default", api);
     return 0;
 }

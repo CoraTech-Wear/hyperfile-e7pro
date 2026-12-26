@@ -223,10 +223,56 @@
               <text class="empty-text">{{ running ? '正在搜索设备…' : '启动共享服务后开始搜索' }}</text>
             </div>
             <div class="device-peer-row" v-for="device in devices" :key="device.id">
-              <text class="device-peer-name">{{ device.name || 'HyperFile 设备' }}</text>
-              <text class="device-peer-address">{{ device.ip }}:{{ device.port }}</text>
+              <div class="device-peer-info">
+                <text class="device-peer-name">{{ device.name || 'HyperFile 设备' }}</text>
+                <text class="device-peer-address">{{ device.ip }}:{{ device.port }}</text>
+              </div>
+              <div class="device-peer-action" @click="OpenPeerPair(device)">
+                <text class="device-peer-action-label">配对</text>
+              </div>
             </div>
-            <text class="side-footnote">目前仅支持设备发现，文件传输功能随后接入</text>
+            <text class="side-footnote">选择设备并输入对方“连接信息”里的访问验证码，即可互传文件</text>
+          </scroller>
+        </div>
+        <div :class="isPortrait ? 'share-peer-card share-peer-card-portrait' : 'share-peer-card'" v-if="peerConnected">
+          <scroller class="card-scroll" scroll-direction="vertical" show-scrollbar="false">
+            <div class="peer-card-head">
+              <div class="peer-card-title-wrap">
+                <text class="section-heading">{{ peerName }}</text>
+                <text class="share-muted">{{ peerBrowseDir ? peerBrowseDir : '共享根目录' }}</text>
+              </div>
+              <div class="peer-card-actions">
+                <div class="peer-mini-button" @click="PeerUpDir"><text class="peer-mini-label">上级</text></div>
+                <div class="peer-mini-button" @click="PeerBrowse"><text class="peer-mini-label">刷新</text></div>
+                <div class="peer-mini-button peer-mini-button-ghost" @click="DisconnectPeer"><text class="peer-mini-label">断开</text></div>
+              </div>
+            </div>
+            <div v-if="peerListingLoading" class="shared-empty"><text class="empty-text">正在浏览设备文件…</text></div>
+            <div v-else-if="peerEntries.length === 0" class="shared-empty"><text class="empty-text">该目录为空</text></div>
+            <div class="peer-file-row" v-for="entry in peerEntries" :key="entry.name">
+              <div class="peer-file-info" @click="PeerEnterDir(entry)">
+                <text class="peer-file-name">{{ entry.directory ? entry.name + '/' : entry.name }}</text>
+                <text class="peer-file-meta">{{ entry.directory ? '文件夹' : formatSize(entry.size) }}</text>
+              </div>
+              <div class="peer-mini-button peer-mini-button-primary" v-if="!entry.directory" @click="PeerFetch(entry)">
+                <text class="peer-mini-label peer-mini-label-primary">接收</text>
+              </div>
+            </div>
+            <text class="peer-section-label" v-if="files.length">发送到该设备</text>
+            <div class="peer-file-row" v-for="f in files" :key="'push-' + f">
+              <div class="peer-file-info"><text class="peer-file-name">{{ f }}</text></div>
+              <div class="peer-mini-button peer-mini-button-primary" @click="PeerPush(f)">
+                <text class="peer-mini-label peer-mini-label-primary">发送</text>
+              </div>
+            </div>
+            <text class="peer-section-label" v-if="peerVisibleJobs().length">传输进度</text>
+            <div class="peer-job-row" v-for="job in peerVisibleJobs()" :key="job.id">
+              <div class="peer-job-top">
+                <text class="peer-job-label">{{ peerJobLabel(job) }}</text>
+                <text class="peer-job-cancel" v-if="job.status === 'running' || job.status === 'queued'" @click="PeerCancelJob(job)">取消</text>
+              </div>
+              <div class="peer-progress-track"><div class="peer-progress-fill" :style="{ width: peerJobPercent(job) + '%' }"></div></div>
+            </div>
           </scroller>
         </div>
         <div :class="isPortrait ? 'share-info-card share-info-card-portrait' : 'share-info-card'">
@@ -551,6 +597,23 @@
       </div>
     </div>
 
+    <div class="dialog-mask" v-if="showPeerPair">
+      <div class="dialog-card" :style="dialogCardStyle">
+        <text class="dialog-title">配对该设备</text>
+        <text class="dialog-description">设备：{{ peerPairName }}（{{ peerPairIp }}:{{ peerPairPort }}）</text>
+        <text class="dialog-description">请输入对方设备“连接信息”里显示的访问验证码。</text>
+        <input class="text-input" v-model="peerCodeInput" placeholder="访问验证码" maxlength="9" />
+        <div class="dialog-actions">
+          <div class="dialog-button" @click="CancelPeerPair">
+            <text class="dialog-button-label">取消</text>
+          </div>
+          <div class="dialog-button dialog-button-primary" @click="ConfirmPeerPair">
+            <text class="dialog-button-primary-label">连接</text>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="dialog-mask" v-if="showRename">
       <div class="dialog-card" :style="dialogCardStyle">
         <text class="dialog-title">重命名</text>
@@ -797,6 +860,21 @@ export default {
       files: [],
       devices: [],
       deviceRefreshScheduled: false,
+      peerConnected: false,
+      peerName: '',
+      peerIp: '',
+      peerPort: 8080,
+      peerCode: '',
+      peerBrowseDir: '',
+      peerEntries: [],
+      peerListingLoading: false,
+      peerJobs: [],
+      peerRefreshScheduled: false,
+      showPeerPair: false,
+      peerPairName: '',
+      peerPairIp: '',
+      peerPairPort: 8080,
+      peerCodeInput: '',
       appEntries: [
         { name: '桌面', icon: '/assets/icons/apps.png', action: 'desktop' },
         { name: 'Wi-Fi 共享', icon: '/assets/icons/wifi.png', action: 'share' },
@@ -2383,6 +2461,157 @@ export default {
         if (this.page === 'share' && this.running) this.RefreshDevices()
       }, 3000)
     },
+    OpenPeerPair(device) {
+      this.peerPairName = device.name || 'HyperFile 设备'
+      this.peerPairIp = device.ip
+      this.peerPairPort = device.port || 8080
+      this.peerCodeInput = ''
+      this.showPeerPair = true
+    },
+    CancelPeerPair() {
+      this.showPeerPair = false
+      this.peerCodeInput = ''
+    },
+    async ConfirmPeerPair() {
+      const code = String(this.peerCodeInput || '').trim()
+      if (!code) { this.showToast('请输入访问验证码'); return }
+      this.showPeerPair = false
+      this.peerName = this.peerPairName
+      this.peerIp = this.peerPairIp
+      this.peerPort = this.peerPairPort
+      this.peerCode = code
+      this.peerCodeInput = ''
+      this.peerConnected = true
+      this.peerBrowseDir = ''
+      this.peerEntries = []
+      this.peerJobs = []
+      await this.PeerBrowse()
+    },
+    DisconnectPeer() {
+      this.peerConnected = false
+      this.peerCode = ''
+      this.peerEntries = []
+      this.peerJobs = []
+      this.peerBrowseDir = ''
+      this.peerListingLoading = false
+    },
+    async PeerBrowse() {
+      if (!this.peerConnected) return
+      this.peerListingLoading = true
+      this.peerEntries = []
+      try {
+        const http = await getHttp()
+        await http.peerBrowse(this.peerIp, this.peerPort, this.peerCode, this.peerBrowseDir)
+      } catch (e) {
+        this.peerListingLoading = false
+        this.showToast('发起浏览失败：' + (e && e.message ? e.message : e))
+        return
+      }
+      this.SchedulePeerRefresh()
+    },
+    peerJoinPath(dir) {
+      const base = String(this.peerBrowseDir || '').replace(/\/+$/, '')
+      return base ? base + '/' + dir : dir
+    },
+    PeerEnterDir(entry) {
+      if (!entry || !entry.directory) return
+      this.peerBrowseDir = this.peerJoinPath(entry.name)
+      this.PeerBrowse()
+    },
+    PeerUpDir() {
+      const parts = String(this.peerBrowseDir || '').split('/').filter(Boolean)
+      parts.pop()
+      this.peerBrowseDir = parts.join('/')
+      this.PeerBrowse()
+    },
+    async PeerFetch(entry) {
+      if (!entry || entry.directory) return
+      try {
+        const http = await getHttp()
+        const res = await http.peerFetch(this.peerIp, this.peerPort, this.peerCode, this.peerJoinPath(entry.name))
+        if (res && res.ok) { this.showToast('开始接收：' + entry.name); this.SchedulePeerRefresh() }
+        else this.showToast('接收失败：' + ((res && res.error) || '未知错误'))
+      } catch (e) {
+        this.showToast('接收失败：' + (e && e.message ? e.message : e))
+      }
+    },
+    async PeerPush(name) {
+      if (!name) return
+      try {
+        const http = await getHttp()
+        const res = await http.peerPush(this.peerIp, this.peerPort, this.peerCode, name)
+        if (res && res.ok) { this.showToast('开始发送：' + name); this.SchedulePeerRefresh() }
+        else this.showToast('发送失败：' + ((res && res.error) || '未知错误'))
+      } catch (e) {
+        this.showToast('发送失败：' + (e && e.message ? e.message : e))
+      }
+    },
+    async PeerCancelJob(job) {
+      try {
+        const http = await getHttp()
+        await http.peerCancel(job.id)
+      } catch (e) {
+        this.showToast('取消失败：' + (e && e.message ? e.message : e))
+      }
+    },
+    SchedulePeerRefresh() {
+      if (this.peerRefreshScheduled || this.page !== 'share' || !this.peerConnected) return
+      this.peerRefreshScheduled = true
+      this.$page.setTimeout(() => {
+        this.peerRefreshScheduled = false
+        if (this.page === 'share' && this.peerConnected) this.PeerPoll()
+      }, 1200)
+    },
+    async PeerPoll() {
+      if (!this.peerConnected) return
+      let stillActive = false
+      try {
+        const http = await getHttp()
+        if (this.peerListingLoading) {
+          const res = await http.peerListing()
+          if (res && res.ok && res.listing) {
+            this.peerEntries = (res.listing.entries || []).slice()
+            this.peerListingLoading = false
+          } else if (res && res.pending) {
+            stillActive = true
+          } else {
+            this.peerListingLoading = false
+            this.showToast('浏览失败：' + ((res && res.error) || '设备无响应'))
+          }
+        }
+        const jobs = await http.peerJobs()
+        this.peerJobs = (jobs && jobs.jobs) ? jobs.jobs.slice() : []
+        if (this.peerJobs.some((job) => job.status === 'running' || job.status === 'queued')) stillActive = true
+      } catch (e) {
+        this.peerListingLoading = false
+        return
+      }
+      if (stillActive) this.SchedulePeerRefresh()
+    },
+    peerVisibleJobs() {
+      return this.peerJobs.slice(-8).reverse()
+    },
+    peerJobActive(job) {
+      return job.status === 'running' || job.status === 'queued'
+    },
+    peerJobLabel(job) {
+      const action = job.kind === 'download' ? '接收' : (job.kind === 'upload' ? '发送' : '浏览')
+      const name = String(job.path || '').split('/').pop() || job.path || ''
+      if (job.status === 'done') return action + '完成 · ' + name
+      if (job.status === 'failed') return action + '失败 · ' + name
+      if (job.status === 'canceled') return action + '已取消 · ' + name
+      const total = Number(job.total) || 0
+      const done = Number(job.done) || 0
+      return total > 0 ? (action + '中 · ' + name + ' · ' + this.formatSize(done) + '/' + this.formatSize(total))
+                       : (action + '中 · ' + name)
+    },
+    peerJobPercent(job) {
+      const total = Number(job.total) || 0
+      if (job.status === 'done') return 100
+      if (total <= 0) return job.status === 'running' ? 12 : 0
+      const pct = Math.round((Number(job.done) || 0) / total * 100)
+      return Math.max(2, Math.min(100, pct))
+    },
     async RefreshStatus() {
       try {
         const http = await getHttp()
@@ -2562,7 +2791,7 @@ export default {
 .settings-shelf-portrait { flex-direction:column; padding:8px 12px 20px; }
  .share-feature-card-portrait { width:100%; height:248px; margin-right:0; margin-bottom:12px; flex-shrink:0; }
  .share-directory-card-portrait { width:100%; height:220px; margin-right:0; margin-bottom:12px; flex-shrink:0; }
-.share-info-card-portrait { width:100%; height:150px; margin-right:0; margin-bottom:12px; flex-shrink:0; }
+.share-info-card-portrait { width:100%; height:184px; margin-right:0; margin-bottom:12px; flex-shrink:0; }
 .settings-card-portrait { width:100%; margin-right:0; margin-bottom:12px; flex-shrink:0; }
 .settings-card-actions-portrait { width:100%; height:190px; }
 .settings-card-about-portrait { width:100%; height:88px; }
@@ -2581,9 +2810,34 @@ export default {
 .app-store-channel-option-active text { color:@on-primary-container; font-weight:bold; }
 
 .share-devices-card { width:300px; height:100%; margin-right:14px; padding:18px; border-radius:18px; background-color:@surface-container; flex-shrink:0; }
-.device-peer-row { padding:10px 0; border-bottom:1px solid @outline-variant; flex-direction:column; }
-.device-peer-name { color:@on-surface; font-size:13px; font-weight:bold; }
-.device-peer-address { margin-top:4px; color:@on-surface-variant; font-size:11px; }
+.share-devices-card-portrait { width:100%; height:auto; margin-right:0; margin-bottom:12px; flex-shrink:0; }
+.device-peer-row { padding:12px 0; border-bottom:1px solid @outline-variant; flex-direction:row; align-items:center; }
+.device-peer-info { flex:1; flex-direction:column; }
+.device-peer-name { color:@on-surface; font-size:14px; font-weight:bold; }
+.device-peer-address { margin-top:4px; color:@on-surface-variant; font-size:12px; }
+.device-peer-action { min-width:64px; height:36px; margin-left:8px; padding:0 16px; align-items:center; justify-content:center; border-radius:18px; background-color:@primary-container; }
+.device-peer-action-label { color:@on-primary-container; font-size:13px; font-weight:bold; }
+.share-peer-card { width:340px; height:100%; margin-right:14px; padding:18px; border-radius:18px; background-color:@surface-container; flex-shrink:0; }
+.share-peer-card-portrait { width:100%; height:auto; margin-right:0; margin-bottom:12px; flex-shrink:0; }
+.peer-card-head { flex-direction:row; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.peer-card-title-wrap { flex:1; flex-direction:column; }
+.peer-card-actions { flex-direction:row; align-items:center; }
+.peer-mini-button { min-width:56px; height:34px; margin-left:6px; padding:0 14px; align-items:center; justify-content:center; border-radius:17px; background-color:@surface-container-low; }
+.peer-mini-button-ghost { background-color:@surface; }
+.peer-mini-button-primary { background-color:@primary-container; }
+.peer-mini-label { color:@on-surface-variant; font-size:13px; }
+.peer-mini-label-primary { color:@on-primary-container; font-weight:bold; }
+.peer-file-row { padding:12px 0; border-bottom:1px solid @outline-variant; flex-direction:row; align-items:center; }
+.peer-file-info { flex:1; flex-direction:column; }
+.peer-file-name { color:@on-surface; font-size:14px; }
+.peer-file-meta { margin-top:3px; color:@on-surface-variant; font-size:12px; }
+.peer-section-label { margin-top:14px; margin-bottom:2px; color:@primary; font-size:13px; font-weight:bold; }
+.peer-job-row { margin-top:10px; flex-direction:column; }
+.peer-job-top { flex-direction:row; align-items:center; justify-content:space-between; }
+.peer-job-label { flex:1; color:@on-surface-variant; font-size:13px; }
+.peer-job-cancel { margin-left:8px; padding:6px 0; color:@primary; font-size:13px; font-weight:bold; }
+.peer-progress-track { margin-top:5px; height:8px; border-radius:4px; background-color:@surface-container-low; overflow:hidden; }
+.peer-progress-fill { height:8px; border-radius:4px; background-color:@primary-container; }
 .component-manager-body { flex-direction:column; }
 
 .component-settings-body,.app-update-body { flex:1; padding:12px 18px; flex-direction:column; }

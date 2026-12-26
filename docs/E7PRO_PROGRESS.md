@@ -112,6 +112,52 @@ video 238、play_arrow 255、apps 238、menu_book 221；不透明占比 11%–49
 - 欢迎页保留 X5 原始布局；竖屏时通过动态样式收窄内边距、字标与确认按钮，
   不再依赖 581px 字标在小屏上自动收缩。
 
+## 设备间文件分享（本轮新增）
+
+原共享页只做设备发现（UDP beacon 列 ip/port/name），无实际传输。本轮补完两台
+HyperFile 设备之间的浏览 / 下载 / 上传。关键约束：Falcon 宿主无 fetch/XHR，前端
+发不了 HTTP，故传输全部落在 native。
+
+### 新增文件
+- `native/peer_transfer.c` + `native/peer_transfer.h`：对端 HTTP 客户端 + 串行作业
+  队列（单 worker 线程、12 槽 job、8 槽会话缓存 TTL 25200）。走 `http_server.c`
+  已有协议：`POST /api/auth/login`（头 `X-HyperFile-Code` 换 `HFSESSION`）、
+  `GET /api/files`、`GET /api/download`、`PUT /upload`。公开
+  `hf_peer_configure/browse_start/download_start/upload_start/job_cancel/
+  listing_json/jobs_json/transfer_stop`。安全：只认点分 IPv4；下载 `O_EXCL` +
+  `unique_local_name` 防覆盖；上传经 `hf_fm_resolve_file` 锁死在共享根内；listing
+  做 JSON 平衡校验 + 192KiB 上限；访问码绝不进返回 UI 的 JSON。全程用
+  `hf_ascii.h`，不引 `<ctype.h>`。
+
+### 已改文件
+- `native/http_controller_plugin.c`：`#include "peer_transfer.h"`；`start` 里
+  `peer_configure_root(DEFAULT_UPLOAD_DIR)`（对端锁定共享目录
+  `/userdisk/Favorite/HyperFile`，**不用** start 传入的 HTTP 根，避免越界读取）；
+  `stop` 里 `hf_peer_transfer_stop()`；新增并注册 `peerBrowse/peerListing/
+  peerFetch/peerPush/peerJobs/peerCancel` 六个 Promise 方法。
+- `tools/build-e7pro.sh` [3/7] 与 `tools/build-httpd.sh`：http 插件产物编译清单补
+  `peer_transfer.c`、`file_manager.c`，并加 `-lpthread`。
+- `api-mock/hyperfile_http.js`：补六个 peer mock + 两台假设备，虚拟时钟推进浏览
+  完成与传输进度，返回结构与 native 一致。
+- `src/pages/index/index.vue`：设备行加「配对」按钮（弹窗输对端访问验证码）；
+  删除"目前仅支持设备发现，文件传输功能随后接入"文案；新增"设备间分享"卡片
+  （远端列表：进入/上级/接收；本机文件：发送；传输进度条与取消），轮询走
+  `peerListing`/`peerJobs`。样式仅用受限 CSS 子集（无 shadow/gradient/transition）。
+
+### 验证（本机 x86，未上真机）
+- 三源文件（plugin + peer_transfer + file_manager）`cc -fsyntax-only` 与链接自检：
+  仅宿主 `JS_*` 未定义，模块间 `hf_fm_`/`hf_peer_` 全部满足、无重复定义。
+- 闭环回环测试：同进程起真服务端（root A）+ 对端客户端（root B）打 127.0.0.1，
+  浏览列出对端文件、下载字节一致、上传字节一致、错误访问码被拒 —— 全 PASS。
+- 该测试暴露并修复真 bug：`hf_peer_jobs_json` 把每条 job `snprintf` 进临时缓冲
+  却漏了拷回 `out`（只累加长度），致进度 JSON 恒为空、前端轮询不到进度。
+- 既有 `tools/test-http-server.py` 在纯 HEAD（暂存本轮全部改动后）同样于 download
+  子目录路径断言 400，属本机 macOS 环境既有差异，非本轮回归。
+
+### 真机待验
+两台 E7 Pro 实测互传；`libjsapi_hyperfile_http.so`（新增 peer 符号 + pthread）能否被
+宿主加载；发现端口 37845 与 HTTP 8080 在多设备下的并发；配对后长传输的取消响应。
+
 ## 待做
 1. **其余页面竖屏真机走查**：主界面导航、文件/应用管理详情面板、确认对话框和关于页
    已加入竖屏布局；书架改为上方书籍列表、下方详情；阅读器、文本查看器和图片查看器

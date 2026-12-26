@@ -91,8 +91,13 @@ echo "== [2/7] standalone self-updater =="
   -I "$INC" "$ROOT/native/updater_main.c" -o "$OUT/hyperfile-updater"
 
 echo "== [3/7] QuickJS process controller plugin =="
+# peer_transfer.c runs the device-to-device transfer client inside this plugin
+# (the Falcon host has no fetch/XHR); file_manager.c confines every peer path
+# to the shared root. pthread is needed for the transfer worker thread.
 "${CC[@]}" -shared -fPIC -O2 -g0 -fvisibility=hidden -ffile-prefix-map="$ROOT"=. \
-  -static-libgcc -I "$INC" "$ROOT/native/http_controller_plugin.c" -ldl \
+  -static-libgcc -I "$INC" \
+  "$ROOT/native/http_controller_plugin.c" "$ROOT/native/peer_transfer.c" \
+  "$ROOT/native/file_manager.c" -ldl -lpthread \
   -o "$OUT/libjsapi_hyperfile_http.so"
 
 echo "== [4/7] local operations JSAPI =="
