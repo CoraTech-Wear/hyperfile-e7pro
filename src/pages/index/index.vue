@@ -1098,6 +1098,16 @@ export default {
         try { session.close() } catch (e) {}
       }
     },
+    commitActiveTextInput() {
+      const session = this.activeTextInput
+      this.activeTextInput = null
+      if (session && typeof session.commit === 'function') {
+        try { return session.commit() } catch (e) {
+          this.showToast('无法读取输入内容：' + (e && e.message ? e.message : e))
+        }
+      }
+      return false
+    },
     async launchTextInput(config, onValue) {
       this.closeActiveTextInput()
       try {
@@ -2340,6 +2350,7 @@ export default {
       this.showRename = false
     },
     async ConfirmRename() {
+      this.commitActiveTextInput()
       const entry = this.selectedEntry
       const name = String(this.renameValue || '').trim()
       this.CancelRename()
@@ -2524,6 +2535,7 @@ export default {
       this.peerCodeInput = ''
     },
     async ConfirmPeerPair() {
+      this.commitActiveTextInput()
       const code = String(this.peerCodeInput || '').trim()
       if (!code) { this.showToast('请输入访问验证码'); return }
       this.showPeerPair = false
