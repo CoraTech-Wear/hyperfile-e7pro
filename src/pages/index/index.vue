@@ -1459,6 +1459,8 @@ export default {
       this.appStoreChannel = settings.channel === 'dev' ? 'dev' : 'release'
       this.appStoreProxyPrefix = Array.isArray(settings.proxies) ? settings.proxies.join(' ') : String(settings.proxies || '')
       this.appStoreProxyPrefix = this.appStoreProxyPrefix.trim().replace(/\s+/g, ' ')
+      // Keep downloads usable on first launch without requiring manual IME setup.
+      if (!this.appStoreProxyPrefix) this.appStoreProxyPrefix = 'https://gh-proxy.org'
       this.componentProxyPrefix = this.appStoreProxyPrefix
       await this.saveAppGallerySettings(false)
     },
