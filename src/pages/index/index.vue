@@ -602,7 +602,7 @@
         <text class="dialog-title">配对该设备</text>
         <text class="dialog-description">设备：{{ peerPairName }}（{{ peerPairIp }}:{{ peerPairPort }}）</text>
         <text class="dialog-description">请输入对方设备“连接信息”里显示的访问验证码。</text>
-        <input class="text-input" v-model="peerCodeInput" placeholder="访问验证码" maxlength="9" />
+        <div class="text-input" @click="OpenPeerCodeEditor"><text :class="peerCodeInput ? 'text-input-value' : 'text-input-placeholder'">{{ peerCodeInput || '点击输入访问验证码' }}</text></div>
         <div class="dialog-actions">
           <div class="dialog-button" @click="CancelPeerPair">
             <text class="dialog-button-label">取消</text>
@@ -617,7 +617,7 @@
     <div class="dialog-mask" v-if="showRename">
       <div class="dialog-card" :style="dialogCardStyle">
         <text class="dialog-title">重命名</text>
-        <input class="text-input" v-model="renameValue" placeholder="输入新文件名" maxlength="128" />
+        <div class="text-input" @click="OpenRenameEditor"><text :class="renameValue ? 'text-input-value' : 'text-input-placeholder'">{{ renameValue || '点击输入新文件名' }}</text></div>
         <div class="dialog-actions">
           <div class="dialog-button" @click="CancelRename">
             <text class="dialog-button-label">取消</text>
@@ -761,6 +761,7 @@ import { setReaderTarget, getReaderSettings, loadReaderSettings } from '../../ut
 import { addBook } from '../../utils/Bookshelf.js'
 import BuildInfo from '../../utils/BuildInfo.js'
 import { addNotification, updateNotification, completeNotification } from '../../utils/Notifications.js'
+import { beginTextEdit } from '../../utils/FalconTextInput.js'
 const HYPERFILE_APP_ID = '8026111800000002'
 const MINIAPP_PACKAGE_DIR = '/userdisk/secondary/miniapp/data/mini_app/pkg'
 const UPLOAD_DIR = '/userdisk/Favorite/HyperFile'
@@ -875,6 +876,7 @@ export default {
       peerPairIp: '',
       peerPairPort: 8080,
       peerCodeInput: '',
+      activeTextInput: null,
       appEntries: [
         { name: '桌面', icon: '/assets/icons/apps.png', action: 'desktop' },
         { name: 'Wi-Fi 共享', icon: '/assets/icons/wifi.png', action: 'share' },
@@ -1082,10 +1084,59 @@ export default {
       if (this.lastPathRestored) this.saveLastPath()
     },
     onUnload() {
+      this.closeActiveTextInput()
       this.CancelRename()
     },
     onDestroy() {
+      this.closeActiveTextInput()
       this.CancelRename()
+    },
+    closeActiveTextInput() {
+      const session = this.activeTextInput
+      this.activeTextInput = null
+      if (session && typeof session.close === 'function') {
+        try { session.close() } catch (e) {}
+      }
+    },
+    async launchTextInput(config, onValue) {
+      this.closeActiveTextInput()
+      try {
+        const session = await beginTextEdit(Object.assign({
+          autofocus: true,
+          showCursor: true,
+          inputType: 'ZhCNPreferred',
+          multiLinesEditVisible: false,
+          confirmButtonDisabledOnTextEmpty: false,
+          enterButtonText: '完成',
+          placeholderColor: '#878A99'
+        }, config || {}), (value, error) => {
+          this.activeTextInput = null
+          if (error) {
+            this.showToast('输入失败：' + (error.message || error))
+            return
+          }
+          if (value !== null && value !== undefined && typeof onValue === 'function') onValue(String(value))
+        })
+        this.activeTextInput = session
+      } catch (e) {
+        this.showToast('无法打开系统输入法：' + (e && e.message ? e.message : e))
+      }
+    },
+    OpenPeerCodeEditor() {
+      this.launchTextInput({
+        text: this.peerCodeInput,
+        placeholder: '请输入访问验证码',
+        maxlength: 9,
+        inputType: 'Number'
+      }, value => { this.peerCodeInput = value })
+    },
+    OpenRenameEditor() {
+      this.launchTextInput({
+        text: this.renameValue,
+        placeholder: '请输入新文件名',
+        maxlength: 128,
+        inputType: 'ZhCNPreferred'
+      }, value => { this.renameValue = value })
     },
     initializePage() {
       if (this.initialLoadPromise) return this.initialLoadPromise
