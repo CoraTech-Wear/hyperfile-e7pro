@@ -38,7 +38,7 @@
       <div class="shelf-setting-card shelf-book-info-card" v-if="book">
         <text class="section-heading">书籍信息</text>
         <text class="shelf-book-info">{{ book.pageCount }} 页 · 已读 {{ percentOf(book) }}%</text>
-        <input class="text-input shelf-rename-input" v-model="renameValue" placeholder="输入书籍名称" maxlength="128" />
+        <div class="text-input shelf-rename-input" @click="openBookNameInput"><text :class="renameValue ? 'text-input-value' : 'text-input-placeholder'">{{ renameValue || '点击输入书籍名称' }}</text></div>
         <div class="shelf-setting-save" @click="renameSelected">
           <text class="shelf-setting-save-label">保存书名</text>
         </div>
@@ -73,6 +73,7 @@
 import { listBooks, updateBookSettings, renameBook } from '../../utils/Bookshelf.js'
 import { getReaderSettings, setReaderSettings, loadReaderSettings } from '../../utils/ReaderSession.js'
 import { withTimeout } from '../../utils/async.js'
+import { beginTextEdit } from '../../utils/FalconTextInput.js'
 
 export default {
   name: 'shelf-settings',
@@ -85,6 +86,7 @@ export default {
       loadPromise: null,
       draftSettings: { fontSize: 17, lineHeight: 1.55 },
       renameValue: '',
+      bookNameInputSession: null,
       repaginateConfirm: false,
       repaginating: false,
       toast: ''
@@ -186,6 +188,40 @@ export default {
         this.showToast('重新分页失败：' + (e && e.message ? e.message : e))
       } finally {
         this.repaginating = false
+      }
+    },
+    closeBookNameInput() {
+      const session = this.bookNameInputSession
+      this.bookNameInputSession = null
+      if (session && typeof session.close === 'function') {
+        try { session.close() } catch (e) {}
+      }
+    },
+    async openBookNameInput() {
+      this.closeBookNameInput()
+      try {
+        const session = await beginTextEdit({
+          text: this.renameValue,
+          placeholder: '输入书籍名称',
+          placeholderColor: '#878A99',
+          autofocus: true,
+          maxlength: 128,
+          showCursor: true,
+          inputType: 'ZhCNPreferred',
+          multiLinesEditVisible: false,
+          confirmButtonDisabledOnTextEmpty: false,
+          enterButtonText: '完成'
+        }, (value, error) => {
+          this.bookNameInputSession = null
+          if (error) {
+            this.showToast('输入失败：' + (error.message || error))
+            return
+          }
+          if (value !== null && value !== undefined) this.renameValue = String(value)
+        })
+        this.bookNameInputSession = session
+      } catch (e) {
+        this.showToast('无法打开系统输入法：' + (e && e.message ? e.message : e))
       }
     },
     async renameSelected() {
