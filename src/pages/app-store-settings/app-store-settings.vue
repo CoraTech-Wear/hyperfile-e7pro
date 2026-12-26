@@ -49,6 +49,8 @@ export default {
       this.channel = value.channel === 'dev' ? 'dev' : 'release'
       this.proxyPrefixes = Array.isArray(value.proxies) ? value.proxies.join(' ') : String(value.proxies || '')
       this.proxyPrefixes = this.proxyPrefixes.trim().replace(/\s+/g, ' ')
+      // Provide a working default so users do not need the system IME to configure downloads.
+      if (!this.proxyPrefixes) this.proxyPrefixes = 'https://gh-proxy.org'
       await this.save(false)
     },
     closeInputSession() {
