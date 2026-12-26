@@ -266,6 +266,15 @@ export async function beginTextEdit(options, onComplete) {
   }
 
   return {
+    // Called by page-level Save/Confirm buttons. Tapping a button can move focus
+    // away from the system editor without emitting textEditFinished; read the
+    // current value before closing so the confirmation does not use stale data.
+    commit() {
+      if (session.closed) return false
+      const value = probeText(session.manager, session.uuid) || session.lastText || ''
+      finishSession(session, true, value, null, true)
+      return true
+    },
     close() {
       finishSession(session, false, null, null, true)
     }
