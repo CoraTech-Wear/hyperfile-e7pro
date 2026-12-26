@@ -895,7 +895,7 @@ export default {
       buildBranch: BuildInfo.branch || 'local',
       buildCommit: BuildInfo.commit || 'local',
       buildDate: BuildInfo.builtAt || '—',
-      repoUrl: 'github.com/yizigezi/hyperfile',
+      repoUrl: 'github.com/CoraTech-Wear/hyperfile-e7pro',
       license: 'GPL-3.0',
       paginationLoading: false,
       showSetupConfirm: false,
@@ -1966,8 +1966,8 @@ export default {
         await fs.mkdir(dir)
         const manifestPath = dir + '/release-manifest.json'
         const caOption = await this.componentCurlCaOption()
-        const channelTag = this.updateChannel === 'dev' ? 'DEV-CHANNEL' : 'STABLE-CHANNEL'
-        const url = 'https://github.com/yizigezi/hyperfile/releases/download/' + channelTag + '/release-manifest.json'
+        const channelTag = 'E7PRO-CHANNEL'
+        const url = 'https://github.com/CoraTech-Wear/hyperfile-e7pro/releases/download/' + channelTag + '/release-manifest-e7pro.json'
         const command = 'curl ' + caOption + ' --fail --location --silent --show-error --retry 2 --connect-timeout 15 --max-time 60 --proto "=https" --tlsv1.2 --output ' + this.shellQuote(manifestPath) + ' '
         const primary = this.componentAssetUrl(url)
         let script = '#!/bin/sh\nset -eu\n'
@@ -1975,7 +1975,7 @@ export default {
         else script += command + this.shellQuote(url) + '\n'
         await this.runComponentScript(script, 90000)
         const manifest = JSON.parse(String(await fs.readFile(manifestPath) || '{}'))
-        if (String(manifest.appid || '') !== HYPERFILE_APP_ID || !manifest.commit || manifest.channel !== this.updateChannel) throw new Error('更新清单身份、通道或提交号无效')
+        if (String(manifest.appid || '') !== HYPERFILE_APP_ID || !manifest.commit || manifest.channel !== 'e7pro' || manifest.target !== 'e7pro' || manifest.libc !== 'uclibc-ng' || manifest.asset !== 'HyperFile-E7Pro.amr') throw new Error('E7 Pro 更新清单身份、目标平台或提交号无效')
         this.appUpdateManifest = manifest
         const localCommit = String(this.buildCommit || '').toLowerCase()
         const remoteCommit = String(manifest.commit || '').toLowerCase()
@@ -1995,13 +1995,13 @@ export default {
       this.appUpdateInstalling = true
       this.appUpdateStatus = '正在下载并校验…'
       const dir = '/userdisk/HyperFile_Data/updates'
-      const amrPath = dir + '/HyperFile.amr'
-      const manifestPath = dir + '/release-manifest.json'
-      const sumsPath = dir + '/SHA256SUMS'
+      const amrPath = dir + '/HyperFile-E7Pro.amr'
+      const manifestPath = dir + '/release-manifest-e7pro.json'
+      const sumsPath = dir + '/SHA256SUMS-E7PRO'
       try {
-        const channelTag = this.updateChannel === 'dev' ? 'DEV-CHANNEL' : 'STABLE-CHANNEL'
-        const base = 'https://github.com/yizigezi/hyperfile/releases/download/' + channelTag + '/'
-        const urls = [base + 'release-manifest.json', base + 'HyperFile.amr', base + 'SHA256SUMS']
+        const channelTag = 'E7PRO-CHANNEL'
+        const base = 'https://github.com/CoraTech-Wear/hyperfile-e7pro/releases/download/' + channelTag + '/'
+        const urls = [base + 'release-manifest-e7pro.json', base + 'HyperFile-E7Pro.amr', base + 'SHA256SUMS-E7PRO']
         const outputs = [manifestPath, amrPath, sumsPath]
         const caOption = await this.componentCurlCaOption()
         let script = '#!/bin/sh\nset -eu\n'
@@ -2014,7 +2014,7 @@ export default {
         script += 'cd ' + this.shellQuote(dir) + '\nsha256sum -c SHA256SUMS\n'
         await this.runComponentScript(script, 360000)
         const manifest = JSON.parse(String(await fs.readFile(manifestPath) || '{}'))
-        if (String(manifest.appid || '') !== HYPERFILE_APP_ID || String(manifest.commit || '') !== String(this.appUpdateManifest.commit || '') || manifest.asset !== 'HyperFile.amr' || manifest.channel !== this.updateChannel) throw new Error('更新包与清单不匹配')
+        if (String(manifest.appid || '') !== HYPERFILE_APP_ID || String(manifest.commit || '') !== String(this.appUpdateManifest.commit || '') || manifest.asset !== 'HyperFile-E7Pro.amr' || manifest.channel !== 'e7pro' || manifest.target !== 'e7pro' || manifest.libc !== 'uclibc-ng') throw new Error('E7 Pro 更新包与清单不匹配')
         this.appUpdateStatus = '正在启动自更新器…'
         const native = await import('hyperfile_local_ops').then(m => m.default || m)
         const task = await native.updateAmr(amrPath)
