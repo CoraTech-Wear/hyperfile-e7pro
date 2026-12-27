@@ -1,11 +1,12 @@
 import globalModule from 'global'
 
-let managerPromise = null
+let managerInstance = null
 let activeSession = null
 
 function logInput(message) {
+  // Falcon firmware persists console.error to the miniapp log; warn/log may be dropped.
   try {
-    console.warn('[HyperFile][input] ' + message)
+    console.error('[HyperFile][input] ' + message)
   } catch (e) {}
 }
 
@@ -92,16 +93,11 @@ export function createGlobalManager(module) {
   return manager
 }
 
-async function getManager() {
-  if (!managerPromise) {
-    managerPromise = Promise.resolve()
-      .then(() => createGlobalManager(globalModule))
-      .catch(error => {
-        managerPromise = null
-        throw error
-      })
-  }
-  return managerPromise
+function getManager() {
+  // Do not defer construction: startTextEdit must run in the original tap
+  // call stack or some Falcon firmware builds drop the system IME launch.
+  if (!managerInstance) managerInstance = createGlobalManager(globalModule)
+  return managerInstance
 }
 
 function detachSession(session) {
@@ -201,8 +197,10 @@ function handleFinished(session, args, source) {
   finishSession(session, true, value, null, false)
 }
 
-export async function beginTextEdit(options, onComplete) {
-  const manager = await getManager()
+export function beginTextEdit(options, onComplete) {
+  // Intentionally synchronous up to startTextEdit(). Callers may still await
+  // the returned session, but the native IME launch happens before that await.
+  const manager = getManager()
   if (activeSession) finishSession(activeSession, false, null, null, true)
 
   const event = manager.textEditFinished
