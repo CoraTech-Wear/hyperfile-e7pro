@@ -84,8 +84,10 @@ export function createGlobalManager(module) {
     throw new Error('当前 Falcon 运行时未提供 Global 输入法接口')
   }
   const manager = new Global()
-  if (typeof manager.startTextEdit !== 'function' || typeof manager.closeTextEdit !== 'function') {
-    throw new Error('当前 Falcon Global 实例未提供 startTextEdit/closeTextEdit')
+  // closeTextEdit is optional across Falcon firmware builds. It must not
+  // prevent the system editor from being opened.
+  if (typeof manager.startTextEdit !== 'function') {
+    throw new Error('当前 Falcon Global 实例未提供 startTextEdit')
   }
   return manager
 }
@@ -121,6 +123,7 @@ function detachSession(session) {
 function deferClose(session, uuid, immediate) {
   if (!uuid) return
   const close = () => {
+    if (!session.manager || typeof session.manager.closeTextEdit !== 'function') return
     try { session.manager.closeTextEdit(uuid) } catch (e) {
       logInput('closeTextEdit failed: ' + (e && e.message ? e.message : e))
     }
@@ -239,8 +242,11 @@ export async function beginTextEdit(options, onComplete) {
     logInput('event bus subscribe unavailable: ' + (e && e.message))
   }
 
+  // Some E7 Pro firmware builds expose startTextEdit but do not expose
+  // either completion event bridge. Event subscription is for reading the
+  // final value; it is not a prerequisite for launching the system IME.
   if (!session.moduleHandler && !session.busHandler) {
-    throw new Error('无法订阅 Falcon 输入法完成事件')
+    logInput('no completion event bridge; launching editor without callback')
   }
 
   try {
