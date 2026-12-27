@@ -35,17 +35,13 @@ test('discards canceled input and ignores malformed serialized payloads', () => 
   assert.equal(TextInput.normalizeTextEditResult('{bad').confirmed, false)
 })
 
-test('creates the Falcon manager from the Global class export', () => {
-  const event = { on() {}, off() {} }
+test('creates the Falcon manager when closeTextEdit is unavailable', () => {
   class Global {
-    constructor() {
-      this.startTextEdit = function () {}
-      this.closeTextEdit = function () {}
-      this.textEditFinished = event
-    }
+    startTextEdit() { return 'session-1' }
   }
   const manager = TextInput.createGlobalManager({ Global })
   assert.ok(manager instanceof Global)
-  assert.equal(manager.textEditFinished, event)
+  assert.equal(manager.startTextEdit(), 'session-1')
+  assert.equal(manager.closeTextEdit, undefined)
   assert.throws(() => TextInput.createGlobalManager({}), /Global 输入法接口/)
 })
