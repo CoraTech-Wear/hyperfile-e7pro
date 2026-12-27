@@ -45,3 +45,26 @@ test('creates the Falcon manager when closeTextEdit is unavailable', () => {
   assert.equal(manager.closeTextEdit, undefined)
   assert.throws(() => TextInput.createGlobalManager({}), /Global 输入法接口/)
 })
+
+
+test('launches the system editor synchronously in the caller stack', () => {
+  let started = false
+  class Global {
+    startTextEdit() {
+      started = true
+      return 'sync-session'
+    }
+  }
+  globalThis.__falconTextInputTestGlobal = Global
+  // The source module's global import is replaced with this mutable object.
+  // Re-import a dedicated copy so this test can inject the firmware class.
+  const injected = rawSource
+    .replace("import globalModule from 'global'", 'const globalModule = { Global: globalThis.__falconTextInputTestGlobal }')
+    .replace("console.warn('[HyperFile][input] ' + message)", "console.error('[HyperFile][input] ' + message)")
+  return import('data:text/javascript;base64,' + Buffer.from(injected).toString('base64')).then(module => {
+    const session = module.beginTextEdit({ text: 'test' }, () => {})
+    assert.equal(started, true, 'startTextEdit must run before beginTextEdit returns')
+    session.close()
+    delete globalThis.__falconTextInputTestGlobal
+  })
+})
