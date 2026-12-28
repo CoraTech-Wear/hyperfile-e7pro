@@ -607,7 +607,7 @@
         <text class="dialog-title">配对该设备</text>
         <text class="dialog-description">设备：{{ peerPairName }}（{{ peerPairIp }}:{{ peerPairPort }}）</text>
         <text class="dialog-description">请输入对方设备“连接信息”里显示的访问验证码。</text>
-        <input class="text-input index-input" v-model="peerCodeInput" placeholder="输入访问验证码" maxlength="9" />
+        <input class="text-input index-input" :value="peerCodeInput" @input="onPeerCodeInput" placeholder="输入访问验证码" maxlength="9" />
         <div class="dialog-actions">
           <div class="dialog-button" @click="CancelPeerPair">
             <text class="dialog-button-label">取消</text>
@@ -622,7 +622,7 @@
     <div class="dialog-mask" v-if="showRename">
       <div class="dialog-card" :style="dialogCardStyle">
         <text class="dialog-title">重命名</text>
-        <input class="text-input index-input" v-model="renameValue" placeholder="输入新文件名" maxlength="128" />
+        <input class="text-input index-input" :value="renameValue" @input="onRenameInput" placeholder="输入新文件名" maxlength="128" />
         <div class="dialog-actions">
           <div class="dialog-button" @click="CancelRename">
             <text class="dialog-button-label">取消</text>
@@ -766,6 +766,13 @@ import { setReaderTarget, getReaderSettings, loadReaderSettings } from '../../ut
 import { addBook } from '../../utils/Bookshelf.js'
 import BuildInfo from '../../utils/BuildInfo.js'
 import { addNotification, updateNotification, completeNotification } from '../../utils/Notifications.js'
+function readInputValue(event, fallback) {
+  if (typeof event === 'string') return event
+  if (event && typeof event.value === 'string') return event.value
+  if (event && event.detail && typeof event.detail.value === 'string') return event.detail.value
+  if (event && event.target && typeof event.target.value === 'string') return event.target.value
+  return fallback == null ? '' : String(fallback)
+}
 const HYPERFILE_APP_ID = '8026111800000002'
 const MINIAPP_PACKAGE_DIR = '/userdisk/secondary/miniapp/data/mini_app/pkg'
 const UPLOAD_DIR = '/userdisk/Favorite/HyperFile'
@@ -2287,6 +2294,8 @@ export default {
         this.moveError = '移动失败：' + (e && e.message ? e.message : e)
       }
     },
+    onRenameInput(event) { this.renameValue = readInputValue(event, this.renameValue) },
+    onPeerCodeInput(event) { this.peerCodeInput = readInputValue(event, this.peerCodeInput) },
     OpenRename() {
       const entry = this.selectedEntry
       if (!entry) return
@@ -2298,7 +2307,7 @@ export default {
     },
     async ConfirmRename() {
       const entry = this.selectedEntry
-      const name = String(this.renameValue || '').trim()
+      const name = String(this.renameValue == null ? '' : this.renameValue).trim()
       this.CancelRename()
       if (!entry || !name || name.indexOf('/') >= 0) {
         this.showToast('文件名不合法')
@@ -2481,7 +2490,7 @@ export default {
       this.peerCodeInput = ''
     },
     async ConfirmPeerPair() {
-      const code = String(this.peerCodeInput || '').trim()
+      const code = String(this.peerCodeInput == null ? '' : this.peerCodeInput).trim()
       if (!code) { this.showToast('请输入访问验证码'); return }
       this.showPeerPair = false
       this.peerName = this.peerPairName
