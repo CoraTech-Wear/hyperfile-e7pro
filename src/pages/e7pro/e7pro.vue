@@ -233,7 +233,7 @@
     <div class="dialog-mask" v-if="showRename">
       <div class="dialog-card" :style="dialogCardStyle">
         <text class="dialog-title">重命名</text>
-        <input class="e7pro-input" v-model="renameValue" placeholder="输入新文件名" maxlength="128" />
+        <input class="e7pro-input" :value="renameValue" @input="onRenameInput" placeholder="输入新文件名" maxlength="128" />
         <div class="dialog-actions">
           <div class="dialog-button" @click="CancelRename">
             <text class="dialog-button-label">取消</text>
@@ -344,6 +344,13 @@ import { withTimeout } from '../../utils/async.js'
 import { setReaderTarget, getReaderSettings, loadReaderSettings } from '../../utils/ReaderSession.js'
 import { addBook } from '../../utils/Bookshelf.js'
 import BuildInfo from '../../utils/BuildInfo.js'
+function readInputValue(event, fallback) {
+  if (typeof event === 'string') return event
+  if (event && typeof event.value === 'string') return event.value
+  if (event && event.detail && typeof event.detail.value === 'string') return event.detail.value
+  if (event && event.target && typeof event.target.value === 'string') return event.target.value
+  return fallback == null ? '' : String(fallback)
+}
 import { getNotifications, removeNotification, clearCompletedNotifications } from '../../utils/Notifications.js'
 const HYPERFILE_APP_ID = '8026111800000002'
 const UPLOAD_DIR = '/userdisk/Favorite/HyperFile'
@@ -1056,6 +1063,7 @@ export default {
         this.moveError = '移动失败：' + (e && e.message ? e.message : e)
       }
     },
+    onRenameInput(event) { this.renameValue = readInputValue(event, this.renameValue) },
     OpenRename() {
       const entry = this.selectedEntry
       if (!entry) return
@@ -1067,7 +1075,7 @@ export default {
     },
     async ConfirmRename() {
       const entry = this.selectedEntry
-      const name = String(this.renameValue || '').trim()
+      const name = String(this.renameValue == null ? '' : this.renameValue).trim()
       this.CancelRename()
       if (!entry || !name || name.indexOf('/') >= 0) {
         this.showToast('文件名不合法')
