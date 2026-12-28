@@ -14,7 +14,7 @@
       </div>
       <div class="setting-divider"></div>
       <text class="section-heading">下载源</text>
-      <input class="component-settings-value component-settings-input" v-model="proxyPrefixes" placeholder="输入下载源，多个地址用空格分隔" maxlength="1024" />
+      <input class="component-settings-value component-settings-input" :value="proxyPrefixes" @input="onProxyPrefixesInput" placeholder="输入下载源，多个地址用空格分隔" maxlength="1024" />
       <div class="file-operation-button" @click="save(true)"><text class="file-operation-label">保存下载源</text></div>
       <text v-if="status" class="setting-description">{{ status }}</text>
     </div>
@@ -26,6 +26,13 @@ const DIR = '/userdisk/HyperApps_Root/config/org.coratech.hyperfile'
 const FILE = DIR + '/apps-gallery.json'
 const OLD_APP = '/userdisk/HyperFile_Data/apps/settings.json'
 const OLD_COMPONENT = '/userdisk/HyperFile_Data/components/settings.json'
+function readInputValue(event, fallback) {
+  if (typeof event === 'string') return event
+  if (event && typeof event.value === 'string') return event.value
+  if (event && event.detail && typeof event.detail.value === 'string') return event.detail.value
+  if (event && event.target && typeof event.target.value === 'string') return event.target.value
+  return fallback == null ? '' : String(fallback)
+}
 export default {
   name: 'app-store-settings',
   data() { return { channel: 'release', proxyPrefixes: '', status: '' } },
@@ -51,11 +58,13 @@ export default {
       if (!this.proxyPrefixes) this.proxyPrefixes = 'https://gh-proxy.com https://ghfast.top'
       await this.save(false)
     },
+    onProxyPrefixesInput(event) { this.proxyPrefixes = readInputValue(event, this.proxyPrefixes) },
     async setChannel(value) {
       this.channel = value === 'dev' ? 'dev' : 'release'
       await this.save(true)
     },
     async save(showStatus) {
+      const inputValue = String(this.proxyPrefixes == null ? '' : this.proxyPrefixes)
       try {
         // Explicitly create both levels for firmware variants where mkdir is not recursive.
         const root = '/userdisk/HyperApps_Root'
@@ -67,7 +76,7 @@ export default {
         if (dirResult === false && !(await fs.exists(DIR))) {
           throw new Error('无法创建配置目录：' + DIR)
         }
-        const proxies = String(this.proxyPrefixes || '').trim().split(/\s+/).filter(Boolean)
+        const proxies = inputValue.trim().split(/\s+/).filter(Boolean)
         const payload = JSON.stringify({ channel: this.channel, proxies })
         await fs.writeFile(FILE, payload)
 
