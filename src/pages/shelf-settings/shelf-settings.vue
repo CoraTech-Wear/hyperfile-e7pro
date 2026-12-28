@@ -38,7 +38,7 @@
       <div class="shelf-setting-card shelf-book-info-card" v-if="book">
         <text class="section-heading">书籍信息</text>
         <text class="shelf-book-info">{{ book.pageCount }} 页 · 已读 {{ percentOf(book) }}%</text>
-        <input class="text-input shelf-rename-input shelf-rename-control" v-model="renameValue" placeholder="输入书籍名称" maxlength="128" />
+        <input class="text-input shelf-rename-input shelf-rename-control" :value="renameValue" @input="onRenameInput" placeholder="输入书籍名称" maxlength="128" />
         <div class="shelf-setting-save" @click="renameSelected">
           <text class="shelf-setting-save-label">保存书名</text>
         </div>
@@ -73,6 +73,13 @@
 import { listBooks, updateBookSettings, renameBook } from '../../utils/Bookshelf.js'
 import { getReaderSettings, setReaderSettings, loadReaderSettings } from '../../utils/ReaderSession.js'
 import { withTimeout } from '../../utils/async.js'
+function readInputValue(event, fallback) {
+  if (typeof event === 'string') return event
+  if (event && typeof event.value === 'string') return event.value
+  if (event && event.detail && typeof event.detail.value === 'string') return event.detail.value
+  if (event && event.target && typeof event.target.value === 'string') return event.target.value
+  return fallback == null ? '' : String(fallback)
+}
 
 export default {
   name: 'shelf-settings',
@@ -187,10 +194,13 @@ export default {
         this.repaginating = false
       }
     },
+    onRenameInput(event) { this.renameValue = readInputValue(event, this.renameValue) },
     async renameSelected() {
       if (!this.book) return
+      const name = String(this.renameValue == null ? '' : this.renameValue).trim()
+      if (!name) { this.showToast('书名不能为空'); return }
       try {
-        const books = await renameBook(this.book.id, this.renameValue)
+        const books = await renameBook(this.book.id, name)
         this.book = books.find(item => item.id === this.book.id) || this.book
         this.renameValue = this.book.name
         this.showToast('书籍已重命名')
