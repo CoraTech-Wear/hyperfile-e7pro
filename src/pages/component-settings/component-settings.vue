@@ -9,7 +9,7 @@
     <div class="miuix-card component-settings-card">
       <text class="section-heading">下载源</text>
       <text class="setting-description">设置 GitHub Release 下载代理前缀。留空时直接连接 GitHub。</text>
-      <input class="component-settings-value component-settings-input" v-model="proxyPrefix" placeholder="输入 GitHub Release 代理前缀" maxlength="512" />
+      <input class="component-settings-value component-settings-input" :value="proxyPrefix" @input="onProxyPrefixInput" placeholder="输入 GitHub Release 代理前缀" maxlength="512" />
       <div class="file-operation-button" @click="saveProxy"><text class="file-operation-label">保存设置</text></div>
       <text v-if="status" class="setting-description">{{ status }}</text>
     </div>
@@ -20,6 +20,13 @@ import { fs } from '../../utils/FileSystem/FileSystem.js'
 const DIR = '/userdisk/HyperApps_Root/config/org.coratech.hyperfile'
 const FILE = DIR + '/component-settings.json'
 const LEGACY_FILE = '/userdisk/HyperFile_Data/components/settings.json'
+function readInputValue(event, fallback) {
+  if (typeof event === 'string') return event
+  if (event && typeof event.value === 'string') return event.value
+  if (event && event.detail && typeof event.detail.value === 'string') return event.detail.value
+  if (event && event.target && typeof event.target.value === 'string') return event.target.value
+  return fallback == null ? '' : String(fallback)
+}
 export default {
   name: 'component-settings',
   data() { return { proxyPrefix: '', status: '' } },
@@ -33,14 +40,16 @@ export default {
       }
       this.proxyPrefix = String(value.proxyPrefix || '')
     },
+    onProxyPrefixInput(event) { this.proxyPrefix = readInputValue(event, this.proxyPrefix) },
     async saveProxy() {
+      const inputValue = String(this.proxyPrefix == null ? '' : this.proxyPrefix).trim()
       try {
         await fs.mkdir('/userdisk/HyperApps_Root')
         await fs.mkdir(DIR)
-        const payload = JSON.stringify({ proxyPrefix: this.proxyPrefix.trim() })
+        const payload = JSON.stringify({ proxyPrefix: inputValue })
         await fs.writeFile(FILE, payload)
         const saved = JSON.parse(String(await fs.readFile(FILE) || '{}'))
-        if (String(saved.proxyPrefix || '') !== this.proxyPrefix.trim()) throw new Error('写入后校验不一致')
+        if (String(saved.proxyPrefix || '') !== inputValue) throw new Error('写入后校验不一致')
         this.status = '组件下载源已保存'
       } catch (e) { this.status = '保存失败：' + (e && e.message ? e.message : e) }
     },
