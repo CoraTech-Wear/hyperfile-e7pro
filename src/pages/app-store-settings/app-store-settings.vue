@@ -14,7 +14,7 @@
       </div>
       <div class="setting-divider"></div>
       <text class="section-heading">下载源</text>
-      <div class="component-settings-value component-settings-input" @click="editProxyPrefixes"><text :class="proxyPrefixes ? 'component-settings-input-value' : 'component-settings-input-placeholder'">{{ proxyPrefixes || '点击输入下载源，多个地址用空格分隔' }}</text></div>
+      <input class="component-settings-value component-settings-input" v-model="proxyPrefixes" placeholder="输入下载源，多个地址用空格分隔" maxlength="1024" />
       <div class="file-operation-button" @click="save(true)"><text class="file-operation-label">保存下载源</text></div>
       <text v-if="status" class="setting-description">{{ status }}</text>
     </div>
@@ -22,15 +22,13 @@
 </template>
 <script>
 import { fs } from '../../utils/FileSystem/FileSystem.js'
-import { beginTextEdit } from '../../utils/FalconTextInput.js'
 const DIR = '/userdisk/HyperApps_Root/config/org.coratech.hyperfile'
 const FILE = DIR + '/apps-gallery.json'
 const OLD_APP = '/userdisk/HyperFile_Data/apps/settings.json'
 const OLD_COMPONENT = '/userdisk/HyperFile_Data/components/settings.json'
 export default {
   name: 'app-store-settings',
-  data() { return { channel: 'release', proxyPrefixes: '', status: '', inputSession: null } },
-  onDestroy() { this.closeInputSession() },
+  data() { return { channel: 'release', proxyPrefixes: '', status: '' } },
   created() { this.load() },
   methods: {
     async load() {
@@ -52,40 +50,6 @@ export default {
       // Provide a working default so users do not need the system IME to configure downloads.
       if (!this.proxyPrefixes) this.proxyPrefixes = 'https://gh-proxy.com https://ghfast.top'
       await this.save(false)
-    },
-    closeInputSession() {
-      const session = this.inputSession
-      this.inputSession = null
-      if (session && typeof session.close === 'function') {
-        try { session.close() } catch (e) {}
-      }
-    },
-    async editProxyPrefixes() {
-      this.closeInputSession()
-      try {
-        const session = await beginTextEdit({
-          text: this.proxyPrefixes,
-          placeholder: '输入下载源，多个地址以空格分隔',
-          placeholderColor: '#878A99',
-          autofocus: true,
-          maxlength: 1024,
-          showCursor: true,
-          inputType: 'EnUSPreferred',
-          multiLinesEditVisible: false,
-          confirmButtonDisabledOnTextEmpty: false,
-          enterButtonText: '完成'
-        }, (value, error) => {
-          this.inputSession = null
-          if (error) {
-            this.status = '输入失败：' + (error.message || error)
-            return
-          }
-          if (value !== null && value !== undefined) this.proxyPrefixes = String(value)
-        })
-        this.inputSession = session
-      } catch (e) {
-        this.status = '无法打开系统输入法：' + (e && e.message ? e.message : e)
-      }
     },
     async setChannel(value) {
       this.channel = value === 'dev' ? 'dev' : 'release'
@@ -132,6 +96,7 @@ export default {
 .about-channel-option-label { color:@on-surface-variant; font-size:11px; }
 .about-channel-option-label-active { color:@on-primary-container; font-size:11px; font-weight:bold; }
   .component-settings-value { min-height:44px; margin:10px 0; padding:0 16px; border-radius:16px; background-color:@secondary-container; color:@on-surface; font-size:14px; justify-content:center; }
+.component-settings-input { color:@on-surface; font-size:14px; }
 .component-settings-input-value { color:@on-surface; font-size:14px; }
 .component-settings-input-placeholder { color:@on-surface-variant; font-size:14px; }
 .component-settings-value text { color:@on-surface; font-size:12px; }

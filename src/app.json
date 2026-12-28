@@ -13,6 +13,7 @@
     "app-update": "pages/app-update/app-update.vue",
     "app-update-settings": "pages/app-update-settings/app-update-settings.vue",
     "notifications": "pages/notifications/notifications.vue",
-    "desktop": "pages/desktop/desktop.vue"
+    "desktop": "pages/desktop/desktop.vue",
+    "e7pro": "pages/e7pro/e7pro.vue"
   }
 }

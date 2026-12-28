@@ -335,6 +335,11 @@
               <text class="setting-description">检查程序文件、启动状态与运行日志</text>
               <text class="setting-chevron">查看</text>
             </div>
+            <div class="setting-action-card" @click="OpenE7ProDemo">
+              <text class="setting-name">E7 Pro 竖屏界面 Demo</text>
+              <text class="setting-description">文件浏览、应用、设置与通知合一的竖屏界面</text>
+              <text class="setting-chevron">打开</text>
+            </div>
           </scroller>
         </div>
         <div :class="isPortrait ? 'settings-card settings-card-about settings-card-about-portrait' : 'settings-card settings-card-about'">
@@ -602,7 +607,7 @@
         <text class="dialog-title">配对该设备</text>
         <text class="dialog-description">设备：{{ peerPairName }}（{{ peerPairIp }}:{{ peerPairPort }}）</text>
         <text class="dialog-description">请输入对方设备“连接信息”里显示的访问验证码。</text>
-        <div class="text-input" @click="OpenPeerCodeEditor"><text :class="peerCodeInput ? 'text-input-value' : 'text-input-placeholder'">{{ peerCodeInput || '点击输入访问验证码' }}</text></div>
+        <input class="text-input index-input" v-model="peerCodeInput" placeholder="输入访问验证码" maxlength="9" />
         <div class="dialog-actions">
           <div class="dialog-button" @click="CancelPeerPair">
             <text class="dialog-button-label">取消</text>
@@ -617,7 +622,7 @@
     <div class="dialog-mask" v-if="showRename">
       <div class="dialog-card" :style="dialogCardStyle">
         <text class="dialog-title">重命名</text>
-        <div class="text-input" @click="OpenRenameEditor"><text :class="renameValue ? 'text-input-value' : 'text-input-placeholder'">{{ renameValue || '点击输入新文件名' }}</text></div>
+        <input class="text-input index-input" v-model="renameValue" placeholder="输入新文件名" maxlength="128" />
         <div class="dialog-actions">
           <div class="dialog-button" @click="CancelRename">
             <text class="dialog-button-label">取消</text>
@@ -761,7 +766,6 @@ import { setReaderTarget, getReaderSettings, loadReaderSettings } from '../../ut
 import { addBook } from '../../utils/Bookshelf.js'
 import BuildInfo from '../../utils/BuildInfo.js'
 import { addNotification, updateNotification, completeNotification } from '../../utils/Notifications.js'
-import { beginTextEdit } from '../../utils/FalconTextInput.js'
 const HYPERFILE_APP_ID = '8026111800000002'
 const MINIAPP_PACKAGE_DIR = '/userdisk/secondary/miniapp/data/mini_app/pkg'
 const UPLOAD_DIR = '/userdisk/Favorite/HyperFile'
@@ -876,7 +880,6 @@ export default {
       peerPairIp: '',
       peerPairPort: 8080,
       peerCodeInput: '',
-      activeTextInput: null,
       appEntries: [
         { name: '桌面', icon: '/assets/icons/apps.png', action: 'desktop' },
         { name: 'Wi-Fi 共享', icon: '/assets/icons/wifi.png', action: 'share' },
@@ -1084,59 +1087,10 @@ export default {
       if (this.lastPathRestored) this.saveLastPath()
     },
     onUnload() {
-      this.closeActiveTextInput()
       this.CancelRename()
     },
     onDestroy() {
-      this.closeActiveTextInput()
       this.CancelRename()
-    },
-    closeActiveTextInput() {
-      const session = this.activeTextInput
-      this.activeTextInput = null
-      if (session && typeof session.close === 'function') {
-        try { session.close() } catch (e) {}
-      }
-    },
-    async launchTextInput(config, onValue) {
-      this.closeActiveTextInput()
-      try {
-        const session = await beginTextEdit(Object.assign({
-          autofocus: true,
-          showCursor: true,
-          inputType: 'ZhCNPreferred',
-          multiLinesEditVisible: false,
-          confirmButtonDisabledOnTextEmpty: false,
-          enterButtonText: '完成',
-          placeholderColor: '#878A99'
-        }, config || {}), (value, error) => {
-          this.activeTextInput = null
-          if (error) {
-            this.showToast('输入失败：' + (error.message || error))
-            return
-          }
-          if (value !== null && value !== undefined && typeof onValue === 'function') onValue(String(value))
-        })
-        this.activeTextInput = session
-      } catch (e) {
-        this.showToast('无法打开系统输入法：' + (e && e.message ? e.message : e))
-      }
-    },
-    OpenPeerCodeEditor() {
-      this.launchTextInput({
-        text: this.peerCodeInput,
-        placeholder: '请输入访问验证码',
-        maxlength: 9,
-        inputType: 'Number'
-      }, value => { this.peerCodeInput = value })
-    },
-    OpenRenameEditor() {
-      this.launchTextInput({
-        text: this.renameValue,
-        placeholder: '请输入新文件名',
-        maxlength: 128,
-        inputType: 'ZhCNPreferred'
-      }, value => { this.renameValue = value })
     },
     initializePage() {
       if (this.initialLoadPromise) return this.initialLoadPromise
@@ -1196,6 +1150,7 @@ export default {
       this.refreshLocal()
     },
     openNotifications() { $falcon.navTo('notifications') },
+    OpenE7ProDemo() { $falcon.navTo('e7pro') },
     switchPage(next) {
       const routePages = { 'app-store-settings': 'app-store-settings', 'app-update': 'app-update', 'app-update-settings': 'app-update-settings' }
       if (routePages[next]) { $falcon.navTo(routePages[next]); return }
@@ -2342,7 +2297,6 @@ export default {
       this.showRename = false
     },
     async ConfirmRename() {
-      this.commitActiveTextInput()
       const entry = this.selectedEntry
       const name = String(this.renameValue || '').trim()
       this.CancelRename()
@@ -2527,7 +2481,6 @@ export default {
       this.peerCodeInput = ''
     },
     async ConfirmPeerPair() {
-      this.commitActiveTextInput()
       const code = String(this.peerCodeInput || '').trim()
       if (!code) { this.showToast('请输入访问验证码'); return }
       this.showPeerPair = false
@@ -2916,4 +2869,5 @@ export default {
 .component-manager-source { max-width:300px; height:34px; padding:0 10px; flex-direction:row; align-items:center; background-color:@surface-container; border-radius:8px; }
 .component-manager-source-label { margin-right:8px; color:@on-surface-variant; font-size:11px; }
 .component-manager-source-value { color:@on-surface; font-size:11px; }
+.index-input { color:@on-surface; font-size:15px; }
 </style>
