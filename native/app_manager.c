@@ -4,6 +4,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <dirent.h>
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -527,16 +528,136 @@ static int read_regular_file(const char *path, size_t max_size, char **contents,
     return 0;
 }
 
+/*
+ * Some E7Pro firmware builds do not keep packages.json at the expected
+ * location. In that case enumerate the installed package directories
+ * themselves. Package layout: <root>/<appid>/{a,b}/manifest.json.
+ */
+static int scan_package_directories(char *json, size_t capacity)
+{
+    DIR *root = opendir(HF_APP_PACKAGE_ROOT);
+    struct dirent *entry;
+    size_t used = 0;
+    int first = 1;
+    if (!root)
+        return -1;
+    json[0] = '\0';
+    if (append_text(json, capacity, &used, "{\"ok\":true,\"apps\":[", 19) != 0) {
+        closedir(root);
+        return -1;
+    }
+    while ((entry = readdir(root)) != NULL) {
+        char app_dir[PATH_MAX], manifest_path[PATH_MAX], appid[65];
+        char *manifest = NULL;
+        size_t manifest_length = 0;
+        json_cursor cursor;
+        json_span object, name_span, version_span;
+        int name_found, version_found, found = 0;
+        struct stat st;
+        if (!hf_app_id_valid(entry->d_name))
+            continue;
+        if (snprintf(app_dir, sizeof(app_dir), "%s/%s", HF_APP_PACKAGE_ROOT,
+                     entry->d_name) >= (int)sizeof(app_dir) ||
+            lstat(app_dir, &st) != 0 || !S_ISDIR(st.st_mode))
+            continue;
+        for (int slot = 0; slot < 2; slot++) {
+            const char *slot_name = slot == 0 ? "a" : "b";
+            if (snprintf(manifest_path, sizeof(manifest_path), "%s/%s/manifest.json",
+                         app_dir, slot_name) >= (int)sizeof(manifest_path))
+                continue;
+            if (read_regular_file(manifest_path, HF_APP_MANIFEST_MAX,
+                                  &manifest, &manifest_length) == 0) {
+                found = 1;
+                break;
+            }
+        }
+        if (!found)
+            continue;
+        cursor.text = manifest;
+        cursor.length = manifest_length;
+        cursor.position = 0;
+        if (skip_value(&cursor, 0, &object) != 0 ||
+            manifest[object.start] != '{') {
+            free(manifest);
+            continue;
+        }
+        skip_space(&cursor);
+        if (cursor.position != cursor.length) {
+            free(manifest);
+            continue;
+        }
+        name_found = object_member(manifest, manifest_length, object, "name", &name_span);
+        version_found = object_member(manifest, manifest_length, object, "version", &version_span);
+        if (name_found < 0 || (name_found == 1 && manifest[name_span.start] != '"') ||
+            version_found < 0 || (version_found == 1 && manifest[version_span.start] != '"')) {
+            free(manifest);
+            continue;
+        }
+        if (!first && append_text(json, capacity, &used, ",", 1) != 0) {
+            free(manifest);
+            closedir(root);
+            return -1;
+        }
+        if (append_text(json, capacity, &used, "{\"appid\":", 9) != 0 ||
+            append_json_string(json, capacity, &used, entry->d_name) != 0 ||
+            append_text(json, capacity, &used, ",\"name\":", 8) != 0) {
+            free(manifest);
+            closedir(root);
+            return -1;
+        }
+        if (name_found == 1) {
+            if (append_text(json, capacity, &used, manifest + name_span.start,
+                            name_span.end - name_span.start) != 0) {
+                free(manifest);
+                closedir(root);
+                return -1;
+            }
+        } else if (append_json_string(json, capacity, &used, entry->d_name) != 0) {
+            free(manifest);
+            closedir(root);
+            return -1;
+        }
+        if (append_text(json, capacity, &used, ",\"version\":", 11) != 0) {
+            free(manifest);
+            closedir(root);
+            return -1;
+        }
+        if (version_found == 1) {
+            if (append_text(json, capacity, &used, manifest + version_span.start,
+                            version_span.end - version_span.start) != 0) {
+                free(manifest);
+                closedir(root);
+                return -1;
+            }
+        } else if (append_text(json, capacity, &used, "\"\"", 2) != 0) {
+            free(manifest);
+            closedir(root);
+            return -1;
+        }
+        if (append_text(json, capacity, &used, ",\"uninstallAllowed\":false}", 27) != 0) {
+            free(manifest);
+            closedir(root);
+            return -1;
+        }
+        first = 0;
+        free(manifest);
+    }
+    closedir(root);
+    return append_text(json, capacity, &used, "]}", 2);
+}
+
 int hf_apps_list_json(char *json, size_t capacity)
 {
     char *registry;
     size_t length;
     int result;
     if (read_regular_file(HF_APP_REGISTRY, HF_APP_REGISTRY_MAX, &registry, &length) != 0)
-        return -1;
+        return scan_package_directories(json, capacity);
     result = hf_app_registry_parse(registry, length, json, capacity);
     free(registry);
-    return result;
+    if (result != 0)
+        return scan_package_directories(json, capacity);
+    return 0;
 }
 
 int hf_app_installed(const char *appid)
