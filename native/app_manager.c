@@ -634,7 +634,7 @@ static int scan_package_directories(char *json, size_t capacity)
             closedir(root);
             return -1;
         }
-        if (append_text(json, capacity, &used, ",\"uninstallAllowed\":false}", 27) != 0) {
+        if (append_text(json, capacity, &used, ",\"uninstallAllowed\":false}", sizeof(",\"uninstallAllowed\":false}") - 1) != 0) {
             free(manifest);
             closedir(root);
             return -1;
