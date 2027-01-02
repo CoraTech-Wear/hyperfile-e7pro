@@ -1468,9 +1468,12 @@ export default {
         const dir = '/userdisk/HyperFile_Data/apps'
         await fs.mkdir(dir)
         await this.loadAppGallerySettings()
-        const registryBranch = 'feature/hyperapps-runtime'
+        const registryOwner = 'CoraTech-Wear'
+        const registryRepository = 'hyperfile-e7pro'
+        const registryBranch = 'feature/e7pro-port'
         const registryPath = dir + '/registry.json'
-        const registryUrl = 'https://raw.githubusercontent.com/yizigezi/hyperfile/' + registryBranch + '/apps/registry.json'
+        const registryBase = 'https://raw.githubusercontent.com/' + registryOwner + '/' + registryRepository + '/' + registryBranch
+        const registryUrl = registryBase + '/apps/registry.json'
         await this.appStoreFetchFile(registryUrl, registryPath, 90)
         const registry = JSON.parse(String(await fs.readFile(registryPath) || '{}'))
         if (!Array.isArray(registry.repositories)) throw new Error('应用源索引格式无效')
@@ -1555,9 +1558,8 @@ export default {
         }
                 if (this.appStoreChannel === 'dev') {
   // Built-in components are distributed through the same Apps Gallery list.
-          const componentRegistryBranch = 'feature/hyperapps-runtime'
           const componentRegistryPath = dir + '/components-registry.json'
-          await this.appStoreFetchFile('https://raw.githubusercontent.com/yizigezi/hyperfile/' + componentRegistryBranch + '/components/registry.json', componentRegistryPath, 90)
+          await this.appStoreFetchFile(registryBase + '/components/registry.json', componentRegistryPath, 90)
           const componentRegistry = JSON.parse(String(await fs.readFile(componentRegistryPath) || '{}'))
           const components = Array.isArray(componentRegistry.components) ? componentRegistry.components : []
           // Migrate the previous component manager's install record into the shared Apps Gallery registry.
@@ -1566,7 +1568,7 @@ export default {
             const legacyComponent = components.find(item => item && item.id === legacyRecord.id)
             if (legacyComponent && legacyRecord.commit && !this.appStoreInstalledSources[String(legacyComponent.appId)]) {
               this.appStoreInstalledSources[String(legacyComponent.appId)] = {
-                repository: 'yizigezi/hyperfile',
+                repository: registryOwner + '/' + registryRepository,
                 commit: String(legacyRecord.commit).toLowerCase(),
                 ref: String(legacyRecord.tag || ''),
                 installedAt: legacyRecord.installedAt || ''
@@ -1585,7 +1587,7 @@ export default {
             if (!tag || !/^[a-f0-9]{40}$/.test(commit)) continue
             const packageName = String(component.packageAsset || '')
             if (!/^[^/]+\.amr$/i.test(packageName)) continue
-            const releaseBase = 'https://github.com/yizigezi/hyperfile/releases/download/' + encodeURIComponent(tag) + '/'
+            const releaseBase = 'https://github.com/' + registryOwner + '/' + registryRepository + '/releases/download/' + encodeURIComponent(tag) + '/'
             entries.push({
               key: 'component:' + component.id,
               id: String(component.id),
@@ -1595,7 +1597,7 @@ export default {
               version: String(tag),
               channel: this.appStoreChannel === 'dev' ? 'dev' : 'stable',
               sourceType: 'component',
-              repository: 'yizigezi/hyperfile',
+              repository: registryOwner + '/' + registryRepository,
               packageName,
               packageUrl: releaseBase + packageName,
               manifestUrl: releaseBase + 'release-manifest.json',
