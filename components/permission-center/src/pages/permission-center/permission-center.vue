@@ -202,5 +202,4 @@ export default {
 .not-granted { color: #a1a4ae; font-size: 10px; }
 .revoke { margin-left: 10px; padding: 5px 8px; background: #3b292d; color: #f0a5a9; border-radius: 5px; font-size: 10px; }
 .toast { position: absolute; bottom: 12px; left: 20%; width: 60%; background: #30323a; color: #fff; text-align: center; padding: 9px; border-radius: 7px; font-size: 11px; }
-}
 </style>
