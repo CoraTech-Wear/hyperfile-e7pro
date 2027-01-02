@@ -1,0 +1,21 @@
+{
+  "id": "org.coratech.hyperapps.permissioncenter",
+  "name": "Permission Center",
+  "version": "0.1.0",
+  "description": "HyperApps 权限管理与授权弹窗 UI 原型",
+  "appId": "8026111800000012",
+  "platform": ["youdao-x5"],
+  "architecture": ["armv7hf"],
+  "runtime": "falcon-quickjs",
+  "entry": "permission-center",
+  "package": {
+    "type": "amr",
+    "asset": "HyperPermissionCenter.amr",
+    "sha256File": "SHA256SUMS"
+  },
+  "permissions": [],
+  "compatibility": {
+    "glibc": "2.23",
+    "kernel": "4.19"
+  }
+}
