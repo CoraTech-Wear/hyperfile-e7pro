@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: permission-center-component-${{ github.ref }}
@@ -36,9 +36,76 @@ jobs:
       - name: Build AMR
         working-directory: components/permission-center
         run: npm run build:prod
+      - name: Prepare Nightly release assets
+        if: github.event_name != 'pull_request'
+        working-directory: components/permission-center
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          TAG="PERMISSION-CENTER-DEV"
+          mapfile -t packages < <(find . -maxdepth 1 -type f -name '*.amr' -printf '%f\n')
+          [ "${#packages[@]}" -eq 1 ] || { echo "Expected exactly one AMR" >&2; exit 1; }
+          mv "${packages[0]}" HyperPermissionCenter.amr
+          node - <<'NODE'
+          const fs = require('fs')
+          const component = require('./component.json')
+          const pkg = require('./package.json')
+          const manifest = {
+            ...component,
+            version: pkg.version + '-dev',
+            channel: 'dev',
+            build: { commit: process.env.GITHUB_SHA, tag: 'PERMISSION-CENTER-DEV', builtAt: new Date().toISOString() },
+            package: { type: 'amr', asset: 'HyperPermissionCenter.amr', sha256File: 'SHA256SUMS' }
+          }
+          fs.writeFileSync('release-manifest.json', JSON.stringify(manifest, null, 2) + '\n')
+          NODE
+          sha256sum HyperPermissionCenter.amr release-manifest.json > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: hyper-permission-center-amr
           path: components/permission-center/*.amr
           if-no-files-found: error
           retention-days: 30
+      - name: Publish rolling Nightly release
+        if: github.event_name != 'pull_request'
+        working-directory: components/permission-center
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          TAG="PERMISSION-CENTER-DEV"
+          if gh release view "$TAG" >/dev/null 2>&1; then gh release delete "$TAG" --yes --cleanup-tag; fi
+          git tag -f "$TAG" "$GITHUB_SHA"
+          git push origin "refs/tags/$TAG" --force
+          gh release create "$TAG" HyperPermissionCenter.amr release-manifest.json SHA256SUMS --target "$GITHUB_SHA" --prerelease --title "$TAG" --notes "Rolling development channel build. Commit: $GITHUB_SHA"
+      - name: Update component registry
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs = require('fs')
+          const path = 'components/registry.json'
+          const registry = JSON.parse(fs.readFileSync(path, 'utf8'))
+          const component = registry.components.find(item => item.id === 'org.coratech.hyperapps.permissioncenter')
+          if (!component) throw new Error('Permission Center missing from registry')
+          const now = new Date().toISOString()
+          component.latestDevTag = 'PERMISSION-CENTER-DEV'
+          component.latestDevCommit = process.env.GITHUB_SHA
+          component.channels = ['dev']
+          component.updatedAt = now
+          registry.generatedAt = now
+          registry.repository = 'CoraTech-Wear/hyperfile-e7pro'
+          registry.releasesApi = 'https://api.github.com/repos/CoraTech-Wear/hyperfile-e7pro/releases?per_page=100'
+          fs.writeFileSync(path, JSON.stringify(registry, null, 2) + '\n')
+          NODE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add components/registry.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "chore: update permission center Nightly registry [skip ci]"
+          git push origin "HEAD:$GITHUB_REF_NAME"
