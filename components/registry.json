@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "generatedAt": "2026-12-21T12:18:38.176Z",
-  "repository": "yizigezi/hyperfile",
-  "releasesApi": "https://api.github.com/repos/yizigezi/hyperfile/releases?per_page=100",
+  "repository": "CoraTech-Wear/hyperfile-e7pro",
+  "releasesApi": "https://api.github.com/repos/CoraTech-Wear/hyperfile-e7pro/releases?per_page=100",
   "components": [
     {
       "id": "hyperfile.video-player",
