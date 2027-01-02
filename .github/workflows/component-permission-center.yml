@@ -97,10 +97,9 @@ jobs:
           component.latestDevTag = 'PERMISSION-CENTER-DEV'
           component.latestDevCommit = process.env.GITHUB_SHA
           component.channels = ['dev']
+          component.repository = 'CoraTech-Wear/hyperfile-e7pro'
           component.updatedAt = now
           registry.generatedAt = now
-          registry.repository = 'CoraTech-Wear/hyperfile-e7pro'
-          registry.releasesApi = 'https://api.github.com/repos/CoraTech-Wear/hyperfile-e7pro/releases?per_page=100'
           fs.writeFileSync(path, JSON.stringify(registry, null, 2) + '\n')
           NODE
           git config user.name "github-actions[bot]"
