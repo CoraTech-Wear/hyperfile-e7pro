@@ -1568,7 +1568,7 @@ export default {
             const legacyComponent = components.find(item => item && item.id === legacyRecord.id)
             if (legacyComponent && legacyRecord.commit && !this.appStoreInstalledSources[String(legacyComponent.appId)]) {
               this.appStoreInstalledSources[String(legacyComponent.appId)] = {
-                repository: registryOwner + '/' + registryRepository,
+                repository: String(legacyRecord.repository || legacyComponent.repository || componentRegistry.repository || 'yizigezi/hyperfile'),
                 commit: String(legacyRecord.commit).toLowerCase(),
                 ref: String(legacyRecord.tag || ''),
                 installedAt: legacyRecord.installedAt || ''
@@ -1587,7 +1587,10 @@ export default {
             if (!tag || !/^[a-f0-9]{40}$/.test(commit)) continue
             const packageName = String(component.packageAsset || '')
             if (!/^[^/]+\.amr$/i.test(packageName)) continue
-            const releaseBase = 'https://github.com/' + registryOwner + '/' + registryRepository + '/releases/download/' + encodeURIComponent(tag) + '/'
+            const componentRepository = String(component.repository || componentRegistry.repository || 'yizigezi/hyperfile')
+            const repositoryParts = componentRepository.split('/')
+            if (repositoryParts.length !== 2 || !repositoryParts[0] || !repositoryParts[1]) continue
+            const releaseBase = 'https://github.com/' + repositoryParts[0] + '/' + repositoryParts[1] + '/releases/download/' + encodeURIComponent(tag) + '/'
             entries.push({
               key: 'component:' + component.id,
               id: String(component.id),
@@ -1597,7 +1600,7 @@ export default {
               version: String(tag),
               channel: this.appStoreChannel === 'dev' ? 'dev' : 'stable',
               sourceType: 'component',
-              repository: registryOwner + '/' + registryRepository,
+              repository: componentRepository,
               packageName,
               packageUrl: releaseBase + packageName,
               manifestUrl: releaseBase + 'release-manifest.json',
