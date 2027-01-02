@@ -1,0 +1,5 @@
+{
+  "pages": {
+    "permission-center": "pages/permission-center/permission-center.vue"
+  }
+}
