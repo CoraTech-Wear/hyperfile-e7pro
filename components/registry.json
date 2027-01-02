@@ -49,6 +49,28 @@
       "latestDevTag": "READER-DEV",
       "latestDevCommit": "80a2e445ad10ec238d96b2a584b19a38b8e69ca7",
       "packageAsset": "HyperReader.amr"
+    },
+    {
+      "id": "org.coratech.hyperapps.permissioncenter",
+      "name": "Permission Center",
+      "description": "HyperApps 权限管理与授权弹窗 UI 原型（Falcon MiniApp）",
+      "appId": "8026111800000012",
+      "directory": "components/permission-center",
+      "platforms": [
+        "youdao-x5"
+      ],
+      "architectures": [
+        "armv7hf"
+      ],
+      "channels": [
+        "dev"
+      ],
+      "updatedAt": "2027-01-02T04:21:20.265Z",
+      "latestStableTag": null,
+      "latestStableCommit": null,
+      "latestDevTag": null,
+      "latestDevCommit": null,
+      "packageAsset": "HyperPermissionCenter.amr"
     }
   ]
 }
