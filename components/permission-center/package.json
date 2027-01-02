@@ -1,0 +1,21 @@
+{
+  "name": "HyperPermissionCenter",
+  "appid": "8026111800000012",
+  "version": "0.1.0",
+  "description": "HyperApps permission center UI prototype",
+  "license": "GPL-3.0",
+  "quickjs": {
+    "version": "20200705",
+    "bigNum": false
+  },
+  "single-js-bundle": false,
+  "scripts": {
+    "start": "aiot-cli preview",
+    "build": "aiot-cli -p",
+    "build:prod": "aiot-cli -c -q -p",
+    "check": "aiot-cli check"
+  },
+  "dependencies": {
+    "falcon-ui": "^2.0.2"
+  }
+}
